@@ -582,6 +582,73 @@ for(let d=7;d<=MAXD;d++){
 }
 })();
 
+
+/* ===== 기기 간 이어하기 (이어하기 코드 + 기록 파일) ===== */
+let syncCode='';try{syncCode=localStorage.getItem('sc_sync')||''}catch(e){}
+let syStat='',syMsg='',syIn='',syPend=null,syTimer=0,syLast=0;
+const syNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);
+const syFmt=c=>c?c.slice(0,5)+'-'+c.slice(5):'';
+const syCan=()=>fbMode&&!!syncCode&&!!gbDb&&!!gbUid&&mode!='tour';
+const syErr=e=>{const c=String((e&&(e.code||e.message))||'');return /PERMISSION|permission/.test(c)?'서버가 이 저장소를 막고 있어요. Firebase 규칙에서 progress 경로를 열어야 해요. 그때까지는 아래 기록 파일을 쓰면 돼요.':'서버와 통신하지 못했어요. 인터넷 연결을 확인해 주세요.'};
+const syHM=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())};
+function syUpd(){const e=document.getElementById('sys');if(e)e.textContent=(syStat||'')+(syMsg?' · '+syMsg:'')}
+const syCnt=s=>Object.keys((s&&s.done)||{}).length;
+async function syPush(){if(!syCan())return;
+ try{await gbDb.doc('progress/'+syncCode).set({data:JSON.stringify(S),at:S.at||Date.now(),g:myG,name:prNick,co:coName});syStat='저장됨 '+syHM();syMsg=''}
+ catch(e){syStat='저장 실패';syMsg=syErr(e)}syUpd()}
+function syApply(o,code){S=acNorm(o.S);
+ if(o.g=='f'||o.g=='m'){myG=o.g;try{localStorage.setItem('sc_g',myG)}catch(e){}}
+ if(o.name){prNick=String(o.name).slice(0,8);try{localStorage.setItem('sc_nick',prNick)}catch(e){}}
+ if(o.co){coName=String(o.co).slice(0,10);try{localStorage.setItem('sc_co',coName)}catch(e){}}
+ if(code){syncCode=code;try{localStorage.setItem('sc_sync',code)}catch(e){}}
+ try{localStorage.setItem('hongun1',JSON.stringify(S))}catch(e){}
+ syPend=null;syMsg='';syStat='불러옴 '+syHM();cur=null;fb=null;begin()}
+function syAsk(o,code,label){const mine=ALL().filter(e=>S.done[e.id]).length;
+ if(!mine&&S.day<=1){syApply(o,code);return}
+ syPend={o,code,label,n:syCnt(o.S),d:(o.S&&o.S.day)||1,mn:mine,md:S.day};render()}
+function syOk(){if(syPend)syApply(syPend.o,syPend.code)}
+function syNo(){syPend=null;render()}
+async function syPull(manual){if(!syCan()){if(manual){syMsg='서버에 연결되는 중이에요. 잠시 뒤 다시 눌러 주세요.';syUpd()}return}
+ try{const v=acData(await gbDb.doc('progress/'+syncCode).get());
+  if(!v||typeof v.data!='string'){if(manual)syMsg='서버에 저장된 기록이 아직 없어요.';await syPush();syUpd();return}
+  const cs=JSON.parse(v.data);
+  if((+v.at||0)>(S.at||0))syApply({S:cs,g:v.g,name:v.name,co:v.co},null);
+  else{if(manual)syMsg='이 기기의 기록이 더 최신이에요. 서버에 저장했어요.';await syPush();syUpd()}}
+ catch(e){syStat='불러오기 실패';syMsg=syErr(e);syUpd()}}
+function syBoot(){if(syncCode)syPull(false)}
+async function syMake(){if(!gbDb||!gbUid){syMsg='서버에 연결되는 중이에요. 잠시 뒤 다시 눌러 주세요.';render();return}
+ const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=new Uint32Array(10);try{crypto.getRandomValues(r)}catch(e){for(let i=0;i<10;i++)r[i]=Math.floor(Math.random()*4294967296)}
+ for(let i=0;i<10;i++)c+=al[r[i]%al.length];
+ try{await gbDb.doc('progress/'+c).set({data:JSON.stringify(S),at:S.at||Date.now(),g:myG,name:prNick,co:coName});
+  syncCode=c;try{localStorage.setItem('sc_sync',c)}catch(e){}syStat='저장됨 '+syHM();syMsg=''}
+ catch(e){syMsg=syErr(e)}render()}
+async function syLoadCode(){const el=document.getElementById('sy_in'),c=syNorm(el?el.value:syIn);syIn=c;
+ if(c.length!=10){syMsg='코드는 영문·숫자 10자리예요.';render();return}
+ if(!gbDb){syMsg='서버에 연결되는 중이에요. 잠시 뒤 다시 눌러 주세요.';render();return}
+ try{const v=acData(await gbDb.doc('progress/'+c).get());
+  if(!v||typeof v.data!='string'){syMsg='이 코드로 저장된 기록을 찾지 못했어요. 코드를 다시 확인해 주세요.';render();return}
+  syMsg='';syAsk({S:JSON.parse(v.data),g:v.g,name:v.name,co:v.co},c,'코드')}
+ catch(e){syMsg=syErr(e);render()}}
+function syCopy(){const t=syFmt(syncCode);try{navigator.clipboard.writeText(t).then(()=>{syMsg='코드를 복사했어요.';syUpd()},()=>{prompt('코드를 복사하세요',t)})}catch(e){prompt('코드를 복사하세요',t)}}
+function syOff(){syncCode='';try{localStorage.removeItem('sc_sync')}catch(e){}syStat='';syMsg='이 기기의 이어하기를 껐어요. 서버의 기록은 그대로 남아 있어요.';render()}
+function syExport(){const o={v:1,app:'jobsim',S,g:myG,name:prNick,co:coName,at:Date.now()},b=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jobsim-save-day'+S.day+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);syMsg='기록 파일을 저장했어요.';syUpd()}
+function syImport(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.S||typeof o.S!='object')throw 0;syMsg='';syAsk({S:o.S,g:o.g,name:o.name,co:o.co},null,'파일')}catch(e){syMsg='기록 파일을 읽지 못했어요.';render()}};r.onerror=()=>{syMsg='기록 파일을 읽지 못했어요.';render()};r.readAsText(f)}
+function syncSheet(){if(mode=='tour')return'';
+ let h='<div class="sheet"><h2>기기 간 이어하기</h2><p class="mut">핸드폰에서 하던 기록을 컴퓨터에서도 이어서 할 수 있어요. 코드를 알면 누구나 이 기록을 볼 수 있으니 남에게 알려주지 마세요.</p>';
+ if(syPend)h+='<div class="fb"><p><b>이 기기의 기록이 바뀌어요.</b></p><p class="mut">지금 이 기기: '+dl(syPend.md)+' · 전표 '+syPend.mn+'건<br>불러올 '+syPend.label+': '+dl(syPend.d)+' · 전표 '+syPend.n+'건</p><div class="bar"><button class="btn" onclick="syOk()">불러온 기록으로 바꾸기</button><button class="btn g" onclick="syNo()">취소</button></div></div>';
+ if(fbMode){
+  if(syncCode)h+='<p>내 이어하기 코드 <b style="font-size:20px;letter-spacing:1px">'+syFmt(syncCode)+'</b></p><p class="mut" id="sys">'+esc((syStat||'연결 확인 중')+(syMsg?' · '+syMsg:''))+'</p><div class="bar"><button class="btn g" onclick="syCopy()">코드 복사</button><button class="btn g" onclick="syPull(true)">서버에서 불러오기</button><button class="btn g" onclick="syPush()">지금 저장</button></div><div class="bar"><button class="btn g" onclick="syOff()">이 기기에서 끄기</button></div>';
+  else h+='<p class="mut">처음 쓰는 기기에서 하던 기록을 계속하려면, 하던 기기에서 코드를 만든 뒤 새 기기에 입력해요. 이후에는 자동으로 저장돼요.</p><div class="bar"><button class="btn" onclick="syMake()">이어하기 코드 만들기</button></div>'+(syMsg?'<p class="mut" id="sys">'+esc(syMsg)+'</p>':'');
+  h+='<h2 style="margin-top:14px;font-size:15px">다른 기기의 코드로 불러오기</h2><div class="gbf"><input id="sy_in" maxlength="11" autocomplete="off" autocapitalize="characters" placeholder="코드 입력 (예: ABCDE-FGHJK)" style="'+TS+'" value="'+esc(syFmt(syNorm(syIn)))+'" oninput="syIn=this.value"></div><div class="bar"><button class="btn" onclick="syLoadCode()">불러오기</button></div>'}
+ else h+='<p class="mut">이 화면은 로그인한 계정에 진행 기록이 자동으로 쌓여서 다른 기기에서도 이어져요.</p>';
+ h+='<h2 style="margin-top:14px;font-size:15px">기록 파일</h2><p class="mut">서버 없이도 쓸 수 있어요. 파일로 저장해 카톡·메일·에어드롭으로 보낸 뒤, 다른 기기에서 불러오세요.</p><div class="bar"><button class="btn g" onclick="syExport()">기록 파일로 저장</button></div><div class="bar"><label class="btn g" style="cursor:pointer">기록 파일 불러오기<input type="file" accept=".json,application/json" style="display:none" onchange="syImport(this)"></label></div>';
+ if(!syncCode&&syMsg&&!fbMode)h+='';
+ return h+'</div>'}
+function syMini(){if(!fbMode||mode=='tour'||acDone())return'';
+ return'<div class="sheet"><h2>다른 기기에서 하던 기록이 있나요?</h2><p class="mut">하던 기기의 자료실에서 만든 이어하기 코드를 넣으면 하던 곳부터 이어서 해요.</p>'+(syPend?'<div class="fb"><p class="mut">이 기기: '+dl(syPend.md)+' · 전표 '+syPend.mn+'건 → 불러올 '+syPend.label+': '+dl(syPend.d)+' · 전표 '+syPend.n+'건</p><div class="bar"><button class="btn" onclick="syOk()">불러온 기록으로 바꾸기</button><button class="btn g" onclick="syNo()">취소</button></div></div>':'')+'<div class="gbf"><input id="sy_in" maxlength="11" autocomplete="off" autocapitalize="characters" placeholder="코드 입력 (예: ABCDE-FGHJK)" style="'+TS+'" value="'+esc(syFmt(syNorm(syIn)))+'" oninput="syIn=this.value"></div><div class="bar"><button class="btn" onclick="syLoadCode()">불러오기</button></div>'+(syMsg?'<p class="mut">'+esc(syMsg)+'</p>':'')+'</div>'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&syCan())syPush()});
+
 function rq(id){view='req';cur=RQ.find(r=>r.id==id);render()}
 function decide(d){const r=cur,fl=[...document.querySelectorAll('.ck:checked')].map(x=>+x.value),ok=d==r.dec;S.ap[r.id]={dec:d,fl,ok};if(ok&&r.ev&&!S.ex.some(e=>e.id==100+r.id))S.ex.push({id:100+r.id,day:S.day,...r.ev});save();render()}
 function redo(){delete S.ap[cur.id];save();render()}
@@ -884,7 +951,7 @@ onSnapshot(cb,err){const r=rdb.ref(name).orderByChild(by).limitToLast(lim);const
 return{db,uid:u.uid}}
 async function gbInitFB(){gbMsg='불러오는 중이에요.';gbList();
 try{const c=await fbConnect();gbDb=c.db;gbUid=c.uid;gbOwner=false;gbCan=true;gbRender();gbList();
-gbSub()}
+gbSub();syBoot()}
 catch(e){fbFail=true;fbCode=(e&&(e.code||e.message))||'';try{console.warn('firebase',e)}catch(x){}gbMsg='서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';gbList()}}
 async function gbInit(){if(!window.claude||!claude.use){return gbInitFB()}
 const tm=setTimeout(()=>{if(!gbDb){gbMsg='방명록을 불러오지 못했어요.';gbList()}},10000);
@@ -902,7 +969,7 @@ $('#sub').textContent=dl(S.day)+' · 회계 담당자'+(mode=='tour'?' · 구경
 $('#nav').innerHTML=R0?'<button class="on" onclick="leave()">← 사무실로</button><span class="rn">'+R0.n+'</span>':'<span class="rn">'+(view=='start'?'본사 입구':'본사 사무실')+'</span>';
 const m=$('#m');m.className=view=='map'?'map':view=='gate'||view=='start'?'gate':'room';
 let body=view=='inbox'?inbox():view=='voucher'?voucher():view=='vat'?vat():view=='tax'?tax():view=='meet'?meet():view=='rep'?rep():view=='quiz'?quiz():view=='biz'?biz():view=='ap'?apl():view=='req'?req():view=='tx'?tx():view=='rec'?rec():view=='fund'?fund():view=='map'?map():view=='start'?start():map();
-if(view=='fund')body+=loan()+bank();else if(view=='tx')body+=txFil()+pay();else if(view=='rep')body+=repFil()+closeSheet();else if(view=='rec')body+=resetSheet();
+if(view=='fund')body+=loan()+bank();else if(view=='tx')body+=txFil()+pay();else if(view=='rep')body+=repFil()+closeSheet();else if(view=='rec')body+=syncSheet()+resetSheet();
 const tb=mode=='tour'?'<div class="sheet tbn"><span><b>구경 중이에요.</b> 입력해도 저장되지 않아요.</span><button class="btn" onclick="exitTour()">처음으로</button></div>':'';
 m.innerHTML=tb+(R0?'<div class="sheet rbn"><b>'+R0.n+'</b><span class="mut">'+R0.d+'</span></div>':'')+body;
 if(view=='map')mapInit();
@@ -1075,7 +1142,7 @@ function prSheet(){return'<div class="sheet"><h2>접속자</h2><p class="mut" id
 let acSync='',acTimer=0,acLoaded=false,acTried=false,acArm=false,acArmT=0;
 function acCan(){return !!(gbDb&&gbUid&&gbCan&&!fbMode)}
 function acNorm(x){x=x||{};x.done=x.done||{};x.day=x.day||1;x.notes=x.notes||{};x.q=x.q||{};x.fx=x.fx||[];x.dec=x.dec||{};x.ap=x.ap||{};x.ex=x.ex||[];x.tr=x.tr||{};x.nq=x.nq||{};return x}
-function cloudSave(){if(!acCan()||!acLoaded||mode=='tour')return;acSync='저장 중';clearTimeout(acTimer);acTimer=setTimeout(acPush,1500)}
+function cloudSave(){if(fbMode){if(syCan()){syStat='저장 중';clearTimeout(syTimer);syTimer=setTimeout(syPush,1500)}return}if(!acCan()||!acLoaded||mode=='tour')return;acSync='저장 중';clearTimeout(acTimer);acTimer=setTimeout(acPush,1500)}
 function acPush(){if(!acCan()||mode=='tour')return;
 try{const p=gbDb.doc('progress/'+gbUid).set({data:JSON.stringify(S),at:S.at||Date.now(),g:myG,name:prNick,co:coName});
 if(p&&p.then)p.then(()=>{acSync='저장됨';acStat()},()=>{acSync='저장 실패';acStat()});else{acSync='저장됨';acStat()}}
@@ -1100,7 +1167,7 @@ S.uid=gbUid;try{localStorage.setItem('hongun1',JSON.stringify(S))}catch(e){}
 acLoaded=true;acSync='저장 중';acPush();
 if(took){cur=null;fb=null;if(view=='voucher'||view=='req')view='map';render()}else acFill()}
 function acStat(){const e=document.getElementById('acs');if(!e)return;let s;
-if(fbMode)s='진행 기록은 이 브라우저(기기)에만 저장돼요. 닉네임·접속자 표시·방명록만 서버를 써요.';
+if(fbMode)s=syncCode?'기기 간 이어하기 켜짐 · 코드 '+syFmt(syncCode)+(syStat?' ('+syStat+')':'')+' · 다른 기기에서도 이어서 할 수 있어요.':'진행 기록은 이 기기에 저장돼요. 다른 기기에서도 이어서 하려면 자료실의 "기기 간 이어하기"를 쓰세요.';
 else if(!gbDb||!gbUid)s='계정을 확인하는 중이에요. 확인되기 전에는 이 브라우저에 저장돼요.';
 else if(!gbCan)s='보기 전용 권한이라 이 브라우저에만 저장돼요.';
 else if(!acLoaded)s=acSync||'계정에 저장된 기록을 불러오는 중이에요.';
@@ -1132,7 +1199,7 @@ if(!gl){myG=gv;try{localStorage.setItem('sc_g',myG)}catch(e){}}
 prLastKey='';cloudSave();render()}
 function acReset(){if(!acArm){acArm=true;clearTimeout(acArmT);acArmT=setTimeout(()=>{acArm=false;acFill()},5000);acFill();return}
 acArm=false;clearTimeout(acArmT);S=acNorm({vat:null,tax:null,bk:null,tx:null});save();acFill()}
-function acSheet(){return'<div class="sheet"><h2>내 정보</h2><p class="mut" id="acs"></p><p id="acp"></p><div id="acn"></div><div id="acco"></div><div class="bar" id="acg"></div><div class="bar" id="acc"></div><div class="bar" id="acr"></div></div>'}
+function acSheet(){return'<div class="sheet"><h2>내 정보</h2><p class="mut" id="acs"></p><p id="acp"></p><div id="acn"></div><div id="acco"></div><div class="bar" id="acg"></div><div class="bar" id="acc"></div><div class="bar" id="acr"></div></div>'+syMini()}
 setInterval(prTick,500);
 window.addEventListener('pagehide',()=>{prSend('off',0,0,'d')});
 /* ===== 1층 카페테리아 ===== */
