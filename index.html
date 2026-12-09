@@ -89,6 +89,34 @@ details.qm .btn{padding:7px 12px;font-size:13px}
 .gbi .x{margin-left:auto;border:0;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
 main.map .sheet{max-width:540px}
 .tbn .btn,.rbn .btn{white-space:nowrap}
+/* ===== 2년차 실무 강화: 증빙 박스·전표 확장 ===== */
+.row .rp,.row .rt{grid-column:1/3;font-size:13px;padding:6px 6px;background:var(--hi)}
+.row .rt{grid-column:3/5}
+.reqp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:12px}
+.reqp b{font-weight:700}
+.reqp span{border:1px solid var(--ln);background:var(--hi);border-radius:999px;padding:2px 9px;color:var(--mut)}
+.reqp span.on{color:var(--ac);border-color:var(--ac);font-weight:700}
+.dc{position:relative;background:#fff;color:#1f2937;border:1px solid #c3ccd8;border-radius:5px;padding:10px 12px 12px;margin:12px 0;font-size:12.5px;line-height:1.45;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.dc .dch{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;border-bottom:2px solid #33415c;padding-bottom:5px;margin-bottom:8px}
+.dc .dch b{margin-right:auto}
+.dc .dch b{font-size:14px;letter-spacing:.4px}
+.dc .dch span{font-size:11px;color:#6b7280}
+.dc table{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px}
+.dc th,.dc td{border:1px solid #d8dee7;padding:3px 6px;text-align:left;vertical-align:top}
+.dc th{background:#f4f6f9;font-weight:700;white-space:nowrap}
+.dc td.n,.dc th.n{text-align:right;font-variant-numeric:tabular-nums}
+.dc tr.tot td,.dc tr.tot th{background:#eef2f7;font-weight:700}
+.dc .note{font-size:11px;color:#5b6472;margin-top:6px}
+.dc .stmp{flex:0 0 auto;border:2px solid #c0392b;color:#c0392b;font-weight:700;font-size:11px;letter-spacing:1px;padding:1px 7px;border-radius:3px;transform:rotate(-5deg);opacity:.85}
+.dc .big{font-size:15px;font-weight:700;margin:8px 0 2px;text-align:right}
+.dc .big small{font-size:11px;font-weight:400;color:#5b6472}
+.xdc{border:1px solid var(--ln);border-radius:8px;background:var(--card);padding:10px 12px;margin-top:8px}
+.xdc .xh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.xdc .xh b{font-size:14px}
+.xdc .tag{font-size:11px;border-radius:4px;padding:1px 6px;background:var(--hi);border:1px solid var(--ln);color:var(--mut)}
+.rsn{display:block;margin:6px 0;font-size:13px;border:1px solid var(--ln);border-radius:6px;padding:8px 10px;background:var(--card)}
+.rsn input{margin-right:6px}
+@media (max-width:420px){.dc{font-size:11.5px}.dc th,.dc td{padding:2px 4px}.dc .big{font-size:14px}.dc .dch b{font-size:13px}}
 </style>
 <header>
 <h1>내 회사</h1>
@@ -100,8 +128,11 @@ main.map .sheet{max-width:540px}
 let coName='';try{coName=localStorage.getItem('sc_co')||''}catch(e){}
 const coNm=()=>(coName||'').trim().slice(0,10)||'내 회사';
 const W=n=>(Number(n)||0).toLocaleString('ko-KR');
-const ACC=['현금','보통예금','카드매출미수금','배달앱미수금','선급금','부가세대급금','원재료','비품','시설장치','단기대여금','감가상각누계액','외상매입금','미지급금','예수금','부가세예수금','단기차입금','4대보험예수금','미지급비용','매장매출','배달매출','이자수익','원재료비','급여','복리후생비','임차료','수도광열비','배달수수료','카드수수료','소모품비','수선비','광고선전비','접대비','이자비용','잡손실','감가상각비','지급수수료','선납세금','미지급세금','법인세비용'];
-const ASSET=['현금','보통예금','카드매출미수금','배달앱미수금','선급금','부가세대급금','원재료','비품','시설장치','단기대여금','선납세금'],LIAB=['외상매입금','미지급금','예수금','부가세예수금','단기차입금','4대보험예수금','미지급비용','미지급세금'],REVN=['매장매출','배달매출','이자수익'];
+const ACC=['현금','보통예금','카드매출미수금','배달앱미수금','선급금','선급비용','부가세대급금','미수수익','원재료','비품','시설장치','단기대여금','가지급금','감가상각누계액','외상매입금','미지급금','예수금','부가세예수금','단기차입금','4대보험예수금','미지급비용','가수금','매장매출','배달매출','이자수익','원재료비','급여','복리후생비','보험료','차량유지비','임차료','수도광열비','배달수수료','카드수수료','소모품비','수선비','광고선전비','접대비','이자비용','잡손실','감가상각비','지급수수료','선납세금','미지급세금','법인세비용'];
+const ASSET=['현금','보통예금','카드매출미수금','배달앱미수금','선급금','선급비용','부가세대급금','미수수익','원재료','비품','시설장치','단기대여금','가지급금','선납세금'],LIAB=['외상매입금','미지급금','예수금','부가세예수금','단기차입금','4대보험예수금','미지급비용','가수금','미지급세금'],REVN=['매장매출','배달매출','이자수익'];
+const PARTNERS=['해당없음','프레시푸드','신한카드','배달의민족','한국전력','삼성화재','국민은행','협력농장','거래처A','임직원/기타'];
+const TAXES=['해당없음','과세(10%)','면세','불공제'];
+const TXW={'과세(10%)':'과세 거래는 공급가액과 부가세를 나눠 매입세액(부가세대급금)으로 올려야 해요.','면세':'면세 재화·용역은 세액이 없어 계산서(세액 0원)를 받고, 부가세를 떼지 않아요.','불공제':'매입세액 공제가 안 되는 지출(접대비 등)은 세액을 분리하지 않고 낸 금액 전액을 비용으로 처리해요.'};
 const OPEN={'현금':10000000,'보통예금':120000000,'자본금':-130000000};
 const EV=[
 {id:1,t:'본점 현금 매출 입금',d:'1월 2일 본점 홀 현금 매출 3,300,000원(부가세 포함)을 점장이 오늘 보통예금에 전액 입금했습니다. 세금계산서 발행 대상이 아닌 일반 매출입니다.',h:'포함된 금액을 1.1로 나누면 공급가액입니다. 차변은 실제로 늘어난 자산 하나뿐이에요.',a:[['D','보통예금',3300000],['C','매장매출',3000000],['C','부가세예수금',300000]]},
@@ -129,10 +160,124 @@ const EV=[
 {id:33,day:6,x:'close',t:'미지급 이자 인식',d:'월말까지 발생했지만 아직 내지 않은 차입금 이자 80,000원이 있습니다.',h:'기간이 지난 비용은 아직 안 냈어도 인식해요. 갚을 의무라 부채이고 이름은 미지급비용이에요.',a:[['D','이자비용',80000],['C','미지급비용',80000]]}
 
 ];
+/* ===== 2년차 실무 강화: 추가 사건(면세·불공제·가수금·선급비용·오류 수정·발생주의) ===== */
+const EV2=[
+{id:41,day:3,t:'면세 농산물 외상 매입 (계산서)',d:'3호점에서 쓸 국내산 농산물(채소·과일) 1,000,000원을 프레시푸드에서 외상으로 들여왔습니다. 농산물은 부가세 면세 품목이라 세금계산서가 아니라 계산서를 받았습니다.',h:'면세 매입은 부가세가 붙지 않아 매입세액이 생기지 않아요. 공급가액 전액을 원재료로 잡고, 대금은 아직 안 냈으니 외상매입금이에요.',a:[['D','원재료',1000000],['C','외상매입금',1000000]],reqP:'프레시푸드',reqTx:{'원재료':'면세'},doc:{ty:'inv',k:'계산서',no:'2023-0103-00217',dt:'2023-01-03',from:'프레시푸드',reg:'123-45-67890',to:coNm(),purp:'영수',sup:1000000,vat:0,tot:1000000,items:[['국내산 채소·과일 외 3품목','1식','',1000000,0]],note:'농산물(면세) 품목입니다. 세액란 0원, 부가세를 따로 받지 않았습니다.'}},
+{id:42,day:3,t:'거래처 접대 식사 (법인카드·불공제)',d:'거래처 담당자와 저녁 식사를 하고 330,000원(부가세 포함)을 법인카드(신한카드)로 결제했습니다. 카드대금은 다음 달 카드사에 납부합니다.',h:'접대비의 매입세액은 공제받을 수 없어 부가세를 떼지 않고 낸 금액 전액을 접대비로 처리해요. 카드로 결제했으니 대금은 아직 안 낸 상태예요.',a:[['D','접대비',330000],['C','미지급금',330000]],reqP:'신한카드',reqTx:{'접대비':'불공제'},doc:{ty:'card',no:'20230103-1142-8823',co:'신한카드',card:'법인카드 ****-1234',merchant:'한우마을 광교점',biz:'214-55-00123',dt:'2023-01-03 19:42',dept:'경영지원팀',how:'일시불',amt:330000,note:'매출전표에는 승인 합계금액만 표시됩니다. 거래 성격에 따라 매입세액 공제 여부가 달라져요.'}},
+{id:43,day:4,t:'원인 불명 입금 (가수금)',d:'보통예금에 1,650,000원이 입금되었는데 입금자명이 "비씨물산"으로만 찍혀 장부의 외상 매출과 연결되지 않습니다. 거래처가 확인되기 전까지 임시 계정으로 받아 두고 은행에 조회합니다.',h:'누구 돈인지 확인되지 않은 입금은 수익이 아니라 나중에 돌려주거나 다른 계정으로 옮길 의무예요. 임시로 받아 두는 부채 계정을 써요.',a:[['D','보통예금',1650000],['C','가수금',1650000]],doc:{ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-04 10:12',desc:'입금',who:'비씨물산',kind:'전자금융(타행)',dep:1650000,balAuto:1,note:'입금자명만 있고 거래 내용은 표시되지 않습니다. 장부에 이 업체의 미수금이 있는지 확인이 필요합니다.'}},
+{id:44,day:4,t:'화재보험료 1년분 선납 (선급비용)',d:'본점과 2호점 화재보험(삼성화재) 1년분 보험료 1,200,000원을 보통예금에서 전액 납부했습니다. 보장 기간은 1월 1일부터 12월 31일까지입니다.',h:'1년치를 미리 냈다고 전액을 이번 달 비용으로 잡으면 이번 달 손익이 왜곡돼요. 아직 서비스를 받지 않은 기간만큼은 자산으로 두고, 매달 사용한 만큼만 비용으로 옮겨요.',a:[['D','선급비용',1200000],['C','보통예금',1200000]],reqP:'삼성화재',reqTx:'면세',doc:{ty:'inv',k:'계산서',no:'2023-0104-7781',dt:'2023-01-04',from:'삼성화재',reg:'101-81-12345',to:coNm(),purp:'영수',sup:1200000,vat:0,tot:1200000,items:[['화재보험료 1년분 (본점·2호점)','1건','',1200000,0]],note:'보험료는 면세 용역이라 계산서에 세액이 없습니다. 보장기간 2023-01-01 ~ 2023-12-31.'}},
+{id:45,day:5,t:'계정 오류 수정 (복리후생비 → 접대비)',d:'어제 직원이 거래처 담당자 접대 식대 220,000원을 복리후생비로 기장해 두었습니다. 증빙을 확인하니 임직원 복리후생이 아니라 거래처 접대비입니다. 틀린 계정을 바로잡는 대체분개를 입력하세요.',h:'이미 기장된 금액은 지우지 않고, 틀린 계정을 대변에 두고 맞는 계정을 차변에 두는 대체분개로 바로잡아요.',a:[['D','접대비',220000],['C','복리후생비',220000]],doc:{ty:'exp',no:'경비-2023-0104-31',dept:'경영지원팀',who:'김주임',dt:'2023-01-04',pay:'법인카드',items:[['거래처 담당자 접대 식대','복리후생비',220000]],amt:220000,note:'전일 기장분 정정 요청. 첨부: 법인카드 매출전표, 참석자 명단.',stmp:'정정'}},
+{id:50,day:5,t:'가수금 본계정 대체 (매출 누락 확인)',d:'어제 임시 계정으로 받아 둔 1,650,000원의 주인이 밝혀졌습니다. 비씨물산(거래처A)의 1월 단체 도시락 외상 매출 대금이었는데, 매출 전표를 누락해 장부에 외상매출금이 없었고 입금만 떠 있었습니다. 세금계산서는 발행해 두었습니다.',h:'가수금으로 받아 둔 돈의 주인이 확인됐으니 임시 부채를 정리해요. 누락한 매출은 공급가액과 부가세예수금으로 나눠 잡고요.',a:[['D','가수금',1650000],['C','매장매출',1500000],['C','부가세예수금',150000]],reqP:'거래처A',reqTx:{'매장매출':'과세(10%)'},doc:{ty:'inv',k:'세금계산서',no:'2023-0104-66120',dt:'2023-01-04',from:'거래처A',reg:'567-89-01234',to:coNm(),purp:'영수',sup:1500000,vat:150000,tot:1650000,items:[['단체 도시락 300식','300식','',1500000,150000]],note:'외상 거래로 발행했고, 입금은 2023-01-04에 확인되었습니다. 장부에는 매출 전표가 누락되어 있습니다.'}},
+{id:46,day:6,x:'close',t:'선납 보험료 1개월분 비용 대체',d:'1월 4일에 1년분(1,200,000원)을 선납한 화재보험료 중 이번 달 사용분을 비용으로 옮깁니다.',h:'선급비용 1,200,000원을 12개월로 나누면 한 달 사용분이 100,000원이에요. 자산이 줄고 비용이 늘어요.',a:[['D','보험료',100000],['C','선급비용',100000]],doc:{ty:'calc',ttl:'선급비용 월할 계산표',sub:'화재보험료 · 정액법',head:[['항목',0],['금액',1]],num:1,rows:[['선납액 (1년분)','1,200,000원'],['보장 기간','2023-01-01 ~ 2023-12-31 (12개월)'],['월 사용분 (1,200,000 ÷ 12)','100,000원'],['잔여 선급비용 (11개월분)','1,100,000원']],note:'이번 달(1월) 사용분만 비용으로 옮기고 나머지는 선급비용으로 남깁니다.'}},
+{id:47,day:7,t:'배송 차량 유류비 (세금계산서)',d:'냉장 배송용 1톤 탑차의 1월 유류비 220,000원(부가세 포함)을 광교주유소(거래처A)에서 세금계산서로 받고 외상으로 결제했습니다.',h:'업무용 차량의 유류비는 차량유지비(비용)이고, 사업용 차량의 매입세액은 공제 대상이라 부가세를 대급금으로 나눠요. 대금은 아직 지급 전이에요.',a:[['D','차량유지비',200000],['D','부가세대급금',20000],['C','미지급금',220000]],reqP:'거래처A',reqTx:{'차량유지비':'과세(10%)'},doc:{ty:'inv',k:'세금계산서',no:'2023-0107-3341',dt:'2023-01-07',from:'거래처A',reg:'456-78-90123',to:coNm(),purp:'영수',sup:200000,vat:20000,tot:220000,items:[['경유 38.5L (1톤 탑차)','38.5L','',200000,20000]],note:'사업용 화물차량 유류비입니다. 신용카드 매출전표 대신 세금계산서를 받았습니다.'}},
+{id:48,day:7,t:'대여금 이자 발생 (미수수익)',d:'협력 농장에 빌려준 12,000,000원(연 5%)의 1월분 이자 50,000원이 발생했지만 아직 입금되지 않았습니다.',h:'아직 돈은 안 들어왔어도 기간이 지나 이자가 확정됐으면 수익으로 인식해요. 받을 권리는 자산(미수수익)으로 두고, 다음 달 입금될 때 미수수익과 상계합니다.',a:[['D','미수수익',50000],['C','이자수익',50000]],reqP:'협력농장',doc:{ty:'calc',ttl:'미수 이자 계산서',sub:'협력농장 대여금',head:[['항목',0],['금액',1]],num:1,rows:[['대여 원금','12,000,000원'],['연 이자율','5%'],['1월분 이자 (12,000,000 × 5% ÷ 12)','50,000원'],['입금 여부','미입금 (2월 15일 입금 예정)']],note:'기간이 지나 확정된 이자는 입금 전이라도 수익으로 인식합니다.'}},
+{id:49,day:7,t:'직원 출장비 가지급 (가지급금)',d:'2호점 오픈 준비 출장을 가는 직원에게 경비 300,000원을 우선 지급하고 보통예금에서 이체했습니다. 정산은 출장 뒤에 받습니다.',h:'출장이 끝나기 전에 미리 준 금액은 비용이 아니라 정산할 권리예요. 임시로 가지급금(자산)에 두고, 정산 때 실제 사용분을 비용으로 옮겨요.',a:[['D','가지급금',300000],['C','보통예금',300000]],reqP:'임직원/기타',doc:{ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-07 09:05',desc:'출장비 가지급',who:'임직원',kind:'전자금융',wd:300000,balAuto:1,note:'출장 정산서는 출장 복귀 후 제출 예정입니다.'}}
+];
+EV2.forEach(e=>EV.push(e));
+EV.sort((a,b)=>((a.day||1)-(b.day||1))||(a.id-b.id));
+/* ===== 주요 사건의 실제 증빙 서류 ===== */
+const DOCS={
+1:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-02 09:14',desc:'현금 입금',who:'본점',kind:'창구 입금',dep:3300000,balAuto:1,note:'점장이 본점 홀 현금 매출을 입금했습니다. 통장에는 합계금액만 남고 공급가액·부가세 구분은 없습니다.'}),
+2:()=>({ty:'calc',ttl:'카드 매출 집계표',sub:'2023-01-02 본점',head:[['구분',0],['내용',1]],rows:[['카드 승인 매출(부가세 포함)','7,700,000원'],['정산 주기','카드사 D+2 (입금 전)'],['입금 계좌','보통예금']],note:'카드사 입금 전이라 아직 통장에는 들어오지 않았습니다.'}),
+3:()=>({ty:'inv',k:'세금계산서',no:'2023-0102-00931',dt:'2023-01-02',from:'프레시푸드',reg:'123-45-67890',to:coNm(),purp:'영수',sup:5000000,vat:500000,tot:5500000,items:[['식자재(냉동·소스) 외 4품목','1식','',5000000,500000]],note:'과세 거래입니다. 대금은 아직 지급하지 않았습니다(외상).'}),
+4:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-02 15:40',desc:'배달앱 정산금',who:'배달의민족',kind:'전자금융',dep:4560000,balAuto:1,note:'정산서상 주문 매출 총액은 5,000,000원이고, 수수료 세금계산서는 별도로 수취했습니다.'}),
+5:()=>({ty:'inv',k:'세금계산서',no:'2023-01-02-04412',dt:'2023-01-02',from:'거래처A',reg:'234-56-78901',to:coNm(),purp:'영수',sup:800000,vat:80000,tot:880000,items:[['3호점 주방 설비 수리(원상회복)','1식','',800000,80000]],note:'수익적 지출 건입니다. 보통예금에서 이체했습니다.'}),
+6:()=>({ty:'pay',ttl:'아르바이트 급여대장',dt:'2023-01-02',rows:[['아르바이트 A',2000000,66000,1934000]],sum:[2000000,66000,1934000],note:'소득세 3%(60,000원) + 지방소득세 0.3%(6,000원) 원천징수. 4대보험은 가입 대상이 아닙니다.'}),
+7:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-03 10:02',desc:'외상대금 지급',who:'프레시푸드',kind:'전자금융',wd:5500000,balAuto:1,note:'1월 2일 매입분 외상대금입니다.'}),
+8:()=>({ty:'inv',k:'세금계산서',no:'2023-0103-00088',dt:'2023-01-03',from:'거래처A',reg:'345-67-89012',to:coNm(),purp:'영수',sup:3000000,vat:300000,tot:3300000,items:[['2호점 월 임차료(1월분)','1개월','',3000000,300000]],note:'보통예금에서 이체했습니다.'}),
+9:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-03 11:20',desc:'카드사 정산',who:'신한카드',kind:'전자금융',dep:7623000,balAuto:1,note:'가맹점 수수료율 1%(부가세 없음) 계약입니다.'}),
+10:()=>({ty:'calc',ttl:'배달앱 주문 정산 예정 내역',sub:'2023-01-04 발생분',head:[['구분',0],['내용',1]],rows:[['주문 매출(부가세 포함)','4,400,000원'],['정산 예정일','2023-01-10'],['중개 수수료율','8% (부가세 별도)']],note:'아직 입금되지 않았습니다.'}),
+11:()=>({ty:'inv',k:'세금계산서',no:'2023-0104-55012',dt:'2023-01-04',from:'한국전력',reg:'120-81-00000',to:coNm(),purp:'청구',sup:1000000,vat:100000,tot:1100000,items:[['1월분 전기요금(본점)','1식','',1000000,100000]],note:'납부기한 2023-01-25. 아직 납부하지 않았습니다.'}),
+12:()=>({ty:'inv',k:'세금계산서',no:'2023-0104-00219',dt:'2023-01-04',from:'거래처A',reg:'567-89-01234',to:coNm(),purp:'영수',sup:300000,vat:30000,tot:330000,items:[['신메뉴 홍보 전단 인쇄','1식','',300000,30000]],note:'현금으로 지급했습니다.'}),
+13:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-05 09:30',desc:'대출금',who:'국민은행',kind:'전자금융',dep:24000000,balAuto:1,note:'만기 1년, 연 6%, 이자는 매월 20일 후취입니다.'}),
+14:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-06 10:00',desc:'이자',who:'국민은행',kind:'자동이체',wd:120000,balAuto:1,note:'단기차입금 24,000,000원의 1월분 이자입니다.'}),
+15:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-06 14:22',desc:'대여금',who:'협력농장',kind:'전자금융',wd:12000000,balAuto:1,note:'연 5%, 이자는 매월 15일 후취입니다.'}),
+16:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-07 09:48',desc:'이자',who:'협력농장',kind:'전자금융',dep:50000,balAuto:1,note:'대여금 12,000,000원의 1월분 이자입니다.'}),
+17:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-07 10:15',desc:'원리금 상환',who:'국민은행',kind:'전자금융',wd:4100000,balAuto:1,note:'원금 4,000,000원 + 이자 100,000원입니다.'}),
+20:()=>({ty:'pay',ttl:'급여대장 (정규직)',dt:'2023-01-03',rows:[['점장 1명',3000000,368650,2631350]],sum:[3000000,368650,2631350],note:'근로자 부담 4대보험 280,650원 + 소득세·지방소득세 88,000원을 공제했습니다.'}),
+21:()=>({ty:'calc',ttl:'4대보험료 납부 고지서',sub:'국민건강보험공단',head:[['구분',0],['금액',1]],num:1,rows:[['근로자 부담분','280,650원'],['회사 부담분','288,150원'],['합계','568,800원']],note:'회사 부담분은 이번 달 비용으로 인식하고 아직 납부하지 않았습니다.'}),
+22:()=>({ty:'bank',bank:'국민은행',acct:'123-456-789012',dt:'2023-01-04 09:10',desc:'4대보험료',who:'국민건강보험공단',kind:'자동이체',wd:568800,balAuto:1,note:'근로자분 280,650원 + 회사분 288,150원입니다.'}),
+31:()=>({ty:'calc',ttl:'감가상각 계산표',sub:'본점 주방 시설장치 · 정액법',head:[['항목',0],['금액',1]],num:1,rows:[['취득가액','18,000,000원'],['잔존가치','0원'],['내용연수','8년'],['월 감가상각비 (18,000,000 ÷ 8 ÷ 12)','187,500원']],note:'자산을 직접 줄이지 않고 감가상각누계액으로 쌓습니다.'}),
+32:()=>({ty:'calc',ttl:'월말 재고 실사표',sub:'2023-01-31 기준',head:[['항목',0],['금액',1]],num:1,rows:[['장부상 원재료','5,000,000원'],['기말 실사 재고','1,800,000원'],['사용분(차이)','3,200,000원']],note:'사용한 만큼 자산에서 비용으로 옮깁니다.'}),
+33:()=>({ty:'calc',ttl:'차입금 이자 계산서',sub:'1월분 미지급',head:[['항목',0],['금액',1]],num:1,rows:[['차입금 잔액','20,000,000원'],['연 이자율','6%'],['1월 21일~31일 발생 이자','80,000원'],['지급 여부','미지급 (2월 20일 지급)']],note:'기간이 지난 이자는 아직 안 냈어도 비용으로 인식합니다.'})
+};
+EV.forEach(e=>{if(DOCS[e.id])e.doc=DOCS[e.id]();});
+/* ===== 주요 사건의 필수 거래처·세무구분 ===== */
+const REQEV={
+3:{p:'프레시푸드',t:{'원재료':'과세(10%)'}},
+4:{p:'배달의민족',t:{'배달수수료':'과세(10%)'}},
+5:{p:'거래처A',t:{'수선비':'과세(10%)'}},
+6:{p:'임직원/기타'},
+8:{p:'거래처A',t:{'임차료':'과세(10%)'}},
+11:{p:'한국전력',t:{'수도광열비':'과세(10%)'}},
+12:{p:'거래처A',t:{'광고선전비':'과세(10%)'}},
+13:{p:'국민은행'},
+15:{p:'협력농장'},
+16:{p:'협력농장'},
+17:{p:'국민은행'},
+20:{p:'임직원/기타'}
+};
+EV.forEach(e=>{const q=REQEV[e.id];if(q){if(q.p)e.reqP=q.p;if(q.t)e.reqTx=q.t}});
+/* ===== 실제 증빙 뷰 렌더러 ===== */
+function bankBalAt(e){let b=OPEN['보통예금']||0;const ed=e.day||1;
+ALL().forEach(x=>{if(!S.done[x.id])return;const k=x.day||1;if(k>ed)return;if(k==ed&&x.id>e.id)return;x.a.forEach(([s,a,m])=>{if(a=='보통예금')b+=(s=='D'?m:-m)})});
+(S.fx||[]).forEach(f=>{if((f.d||0)>ed)return;f.a.forEach(([s,a,m])=>{if(a=='보통예금')b+=(s=='D'?m:-m)})});
+if(!S.done[e.id])e.a.forEach(([s,a,m])=>{if(a=='보통예금')b+=(s=='D'?m:-m)});
+return b}
+const dcW=n=>W(n)+'원';
+function evDoc(e){const d=e&&e.doc;if(!d)return'';
+const H=(t,s,st)=>'<div class="dch"><b>'+t+'</b><span>'+esc(s||'')+'</span>'+(st?'<span class="stmp">'+esc(st)+'</span>':'')+'</div>';
+if(d.ty=='inv'){const z=d.k=='계산서';
+return'<div class="dc">'+H(z?'계산서 (면세)':'전자세금계산서',(d.no||'')+' · '+(d.dt||''),z?'면세':'')+
+'<table><tr><th>공급자</th><td>'+esc(d.from)+(d.reg?' <span class="note">'+esc(d.reg)+'</span>':'')+'</td><th>공급받는자</th><td>'+esc(d.to||coNm())+'</td></tr>'+
+'<tr><th>작성일자</th><td>'+esc(d.dt||'')+'</td><th>영수/청구</th><td>'+esc(d.purp||'영수')+'</td></tr></table>'+
+'<table style="margin-top:6px"><tr><th>품목</th><th class="n">수량</th><th class="n">단가</th><th class="n">공급가액</th><th class="n">세액</th></tr>'+
+(d.items||[]).map(it=>'<tr><td>'+esc(it[0])+'</td><td class="n">'+esc(String(it[1]||''))+'</td><td class="n">'+(it[2]!==''&&it[2]!=null?W(it[2]):'')+'</td><td class="n">'+W(it[3]||0)+'</td><td class="n">'+W(it[4]||0)+'</td></tr>').join('')+
+'<tr class="tot"><td>합계</td><td></td><td></td><td class="n">'+W(d.sup)+'</td><td class="n">'+W(d.vat||0)+'</td></tr>'+
+'<tr class="tot"><td>총액</td><td class="n" colspan="4">'+W(d.tot!=null?d.tot:d.sup+(d.vat||0))+'</td></tr></table>'+
+(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+'</div>'}
+if(d.ty=='card'){return'<div class="dc">'+H('법인카드 매출전표',d.no||'')+
+'<table><tr><th>카드사</th><td>'+esc(d.co)+'</td><th>카드번호</th><td>'+esc(d.card||'법인카드')+'</td></tr>'+
+'<tr><th>가맹점</th><td>'+esc(d.merchant)+(d.biz?' <span class="note">'+esc(d.biz)+'</span>':'')+'</td><th>거래일시</th><td>'+esc(d.dt||'')+'</td></tr>'+
+'<tr><th>사용부서</th><td>'+esc(d.dept||'경영지원팀')+'</td><th>결제방법</th><td>'+esc(d.how||'일시불')+'</td></tr></table>'+
+'<div class="big">'+dcW(d.amt)+' <small>(승인 합계금액)</small></div>'+
+(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+'</div>'}
+if(d.ty=='bank'){let bal=d.bal;if(d.balAuto)bal=bankBalAt(e);
+return'<div class="dc">'+H('통장 거래내역서',(d.bank||'국민은행')+' '+(d.acct||''))+
+'<table><tr><th>거래일시</th><td>'+esc(d.dt||'')+'</td><th>적요</th><td>'+esc(d.desc||'')+'</td></tr>'+
+'<tr><th>보낸분/받는분</th><td>'+esc(d.who||'')+'</td><th>거래구분</th><td>'+esc(d.kind||'전자금융')+'</td></tr></table>'+
+'<table style="margin-top:6px"><tr><th>입금액</th><th>출금액</th><th>거래 후 잔액</th></tr><tr><td class="n">'+(d.dep?W(d.dep):'−')+'</td><td class="n">'+(d.wd?W(d.wd):'−')+'</td><td class="n">'+(bal!=null?W(bal):'−')+'</td></tr></table>'+
+(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+'</div>'}
+if(d.ty=='exp'){return'<div class="dc">'+H('지출결의서',d.no||'',d.stmp)+
+'<table><tr><th>부서</th><td>'+esc(d.dept||'')+'</td><th>신청인</th><td>'+esc(d.who||'')+'</td></tr>'+
+'<tr><th>지출일</th><td>'+esc(d.dt||'')+'</td><th>지급방법</th><td>'+esc(d.pay||'보통예금 이체')+'</td></tr></table>'+
+'<table style="margin-top:6px"><tr><th>적요</th><th>계정과목</th><th class="n">금액</th></tr>'+
+(d.items||[]).map(it=>'<tr><td>'+esc(it[0])+'</td><td>'+esc(it[1]||'')+'</td><td class="n">'+W(it[2])+'</td></tr>').join('')+
+'<tr class="tot"><td>합계</td><td></td><td class="n">'+W(d.amt)+'</td></tr></table>'+
+(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+'</div>'}
+if(d.ty=='pay'){return'<div class="dc">'+H(d.ttl||'급여대장',d.dt||'')+
+'<table><tr><th>성명</th><th class="n">지급액</th><th class="n">공제액</th><th class="n">실지급액</th></tr>'+
+(d.rows||[]).map(r=>'<tr><td>'+esc(r[0])+'</td><td class="n">'+W(r[1])+'</td><td class="n">'+W(r[2])+'</td><td class="n">'+W(r[3])+'</td></tr>').join('')+
+'<tr class="tot"><td>합계</td><td class="n">'+W(d.sum[0])+'</td><td class="n">'+W(d.sum[1])+'</td><td class="n">'+W(d.sum[2])+'</td></tr></table>'+
+(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+'</div>'}
+if(d.ty=='calc'){return'<div class="dc">'+H(d.ttl||'집계표',d.sub||'',d.stmp)+
+'<table>'+(d.head?'<tr>'+d.head.map(h=>'<th'+(h[1]?' class="n"':'')+'>'+esc(h[0])+'</th>').join('')+'</tr>':'')+
+(d.rows||[]).map(r=>'<tr>'+r.map((c,i)=>'<td'+(d.num&&i?' class="n"':'')+'>'+esc(String(c))+'</td>').join('')+'</tr>').join('')+'</table>'+
+(d.note?'<div class="note">'+esc(d.note)+'</div>':'')+'</div>'}
+return''}
+function reqChips(e){const a=[];if(e.reqP)a.push('거래처 지정 필수');if(e.reqTx)a.push('세무구분(과세·면세·불공제) 필수');if(!a.length)return'';
+return'<div class="reqp"><b>채점 항목</b>'+a.map(x=>'<span class="on">'+x+'</span>').join('')+'<span>증빙 서류를 보고 채워 주세요</span></div>'}
+/* ===== 자금팀: 통장 실잔액 대사 ===== */
+function reconCard(){const{b}=ledger(),book=b['보통예금']||0,itm=[];let diff=0;
+ALL().forEach(e=>{if((e.day||1)>S.day||S.done[e.id])return;let net=0;e.a.forEach(([s,a,m])=>{if(a=='보통예금')net+=(s=='D'?m:-m)});if(net){diff+=net;itm.push([e.t,net,e.id])}});
+const bank=book+diff,gap=book-bank;
+return'<div class="sheet"><h2>통장 잔액 대사 · '+dl(S.day)+'</h2><p class="mut">은행에서 받은 오늘자 마감 잔액과 장부상 보통예금 잔액을 맞추는 자금 마감 업무예요. 장부에 아직 반영되지 않은 입출금이 있으면 그만큼 차이가 나요.</p><table><tr><td>장부상 보통예금 잔액</td><td class="n">'+W(book)+'</td></tr><tr><td>은행 실제 잔액 (오늘 마감)</td><td class="n">'+W(bank)+'</td></tr><tr><th>차이 (장부 − 은행)</th><th class="n">'+W(gap)+'</th></tr></table>'+
+(gap?'<div class="fb"><p><b>'+W(Math.abs(gap))+'원 차이</b> — 원인은 아래 미처리 건이에요.</p><ul style="margin:6px 0 0;padding-left:18px">'+itm.map(x=>'<li>'+x[0]+' · '+(x[1]>0?'입금 '+W(x[1])+'원':'출금 '+W(-x[1])+'원')+'이 장부에 아직 없음 · <a href="#" onclick="openEv('+x[2]+');return false">전표 입력</a></li>').join('')+'</ul><p class="mut">미처리 전표를 모두 입력하면 차이가 0원이 되어 대사가 끝나요.</p></div>'
+:'<div class="fb ok"><b>0원 일치</b> 장부와 통장이 정확히 맞습니다. 오늘 자금 마감을 마칠 수 있어요.</div>')+'</div>'}
 let S={done:{},vat:null,tax:null};
 try{const x=JSON.parse(localStorage.getItem('hongun1')||'null');if(x)S=x}catch(e){}
-S.day=S.day||1;S.notes=S.notes||{};S.q=S.q||{};S.fx=S.fx||[];S.dec=S.dec||{};S.ap=S.ap||{};S.ex=S.ex||[];S.tr=S.tr||{};S.nq=S.nq||{};var mode='work',realS=null;const save=()=>{if(mode=='tour')return;S.at=Date.now();if(gbUid)S.uid=gbUid;try{localStorage.setItem('hongun1',JSON.stringify(S))}catch(e){}if(typeof cloudSave=='function')cloudSave()};
-let view='inbox',cur=null,rows=[],fb=null;
+S.day=S.day||1;S.notes=S.notes||{};S.q=S.q||{};S.fx=S.fx||[];S.dec=S.dec||{};S.ap=S.ap||{};S.ex=S.ex||[];S.tr=S.tr||{};S.nq=S.nq||{};S.rev=S.rev||{};S.xd=S.xd||{};var mode='work',realS=null;const save=()=>{if(mode=='tour')return;S.at=Date.now();if(gbUid)S.uid=gbUid;try{localStorage.setItem('hongun1',JSON.stringify(S))}catch(e){}if(typeof cloudSave=='function')cloudSave()};
+let view='inbox',cur=null,rows=[],fb=null,memoBuf='';
 let myG='';try{myG=localStorage.getItem('sc_g')||''}catch(e){}if(myG!='f'&&myG!='m')myG='';
 const meLook=()=>({g:myG=='f'?'f':'m',shirt:myG=='f'?'#a8456b':'#35507a'});
 const $=s=>document.querySelector(s);
@@ -141,7 +286,8 @@ const fmtN=v=>{v=String(v==null?'':v);const neg=v.trim().charAt(0)=='-',d=v.repl
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('num'))return;const pos=t.selectionStart,before=String(t.value).slice(0,pos).replace(/[^\d]/g,'').length,f=fmtN(t.value);if(f===t.value)return;t.value=f;let c=0,i=0;for(;i<f.length&&c<before;i++)if(/\d/.test(f[i]))c++;try{t.setSelectionRange(i,i)}catch(x){}},true);
 function ledger(){const b={...OPEN},log=[];ALL().forEach(e=>{if(!S.done[e.id])return;e.a.forEach(([s,a,m])=>{b[a]=(b[a]||0)+(s=='D'?m:-m);if(a=='현금'||a=='보통예금')log.push({t:e.t,a,i:s=='D'?m:0,o:s=='C'?m:0})})});(S.fx||[]).forEach(f=>f.a.forEach(([s,a,m])=>{b[a]=(b[a]||0)+(s=='D'?m:-m);if(a=='현금'||a=='보통예금')log.push({t:f.t,a,i:s=='D'?m:0,o:s=='C'?m:0})}));return{b,log}}
 function agg(l){const o={};l.forEach(([s,a,m])=>{if(a&&m>0){const k=s+'|'+a;o[k]=(o[k]||0)+m}});return o}
-function grade(r,ans){const u=agg(r.map(x=>[x.s,x.a,+x.m])),c=agg(ans),msg=[];
+const josa=w=>{const c=String(w).charCodeAt(String(w).length-1);return(c>=0xAC00&&c<=0xD7A3)?((c-0xAC00)%28?'으로':'로'):'로'};
+function grade(r,ans,ev){const u=agg(r.map(x=>[x.s,x.a,+x.m])),c=agg(ans),msg=[];
 if(!Object.keys(u).length)return{ok:false,msg:['입력된 줄이 없어요. 계정과목과 금액을 넣어 주세요.']};
 let D=0,C=0;for(const k in u)k[0]=='D'?D+=u[k]:C+=u[k];
 if(D!=C)msg.push('차변 합계 '+W(D)+'원과 대변 합계 '+W(C)+'원이 달라요. 복식부기는 하나의 거래를 원인과 결과 두 쪽으로 기록하기 때문에 모든 거래에서 차변 합계와 대변 합계가 같아야 해요.');
@@ -149,27 +295,40 @@ for(const k in c){const[s,a]=k.split('|'),ty=TY[a],ns=NS(a),inc=s=='D'?ns=='차�
 if(u[k]===undefined)msg.push(u[o]!==undefined?a+'은(는) '+ty+' 계정이에요. '+ty+'의 증가는 '+ns+', 감소는 '+(ns=='차변'?'대변':'차변')+'에 적어요. 이 거래에서 '+a+'은(는) '+(inc?'늘어나므로':'줄어드니')+' '+sd+'에 적어야 맞아요.':a+' 계정이 빠졌어요. 이 거래로 '+ty+' 계정인 '+a+'이(가) '+(inc?'늘었으니':'줄었으니')+' '+sd+'에 적어야 해요.');
 else if(u[k]!=c[k])msg.push(a+' 금액이 달라요. '+(a.includes('부가세')?'부가세 포함 금액을 1.1로 나눈 값이 공급가액이고, 공급가액의 10%가 부가세예요.':'거래 설명에서 이 계정에 해당하는 금액이 얼마인지, 부가세나 수수료가 섞여 있지 않은지 다시 확인하세요.'))}
 for(const k in u){const a=k.split('|')[1];if(!Object.keys(c).some(x=>x.split('|')[1]==a))msg.push(a+'은(는) 이 거래에 필요 없어요. 이 거래에서는 '+TY[a]+' 계정인 '+a+'이(가) 변하지 않아요. 돈이나 권리, 의무가 실제로 바뀌는 계정만 골라 보세요.')}
+if(ev){const L=r.filter(x=>x.a&&(+x.m||0)>0);
+if(ev.reqP){const sp=ev.reqP;
+ if(typeof sp=='string'){if(!L.some(x=>x.p==sp))msg.push('거래처를 "'+sp+'"'+josa(sp)+' 지정해 주세요. 증빙 서류에 적힌 상호를 그대로 골라야 해요.');}
+ else{for(const a in sp){const rs=L.filter(x=>x.a==a);if(!rs.length)continue;if(!rs.some(x=>x.p==sp[a]))msg.push(a+' 줄의 거래처가 "'+sp[a]+'"가 아니에요. 증빙의 공급자 상호를 확인해 그대로 골라 주세요.');}}}
+if(ev.reqTx){const sp=ev.reqTx;
+ if(typeof sp=='string'){if(!L.some(x=>x.tx==sp))msg.push('세무구분을 "'+sp+'"로 표시해야 해요. '+(TXW[sp]||''));}
+ else{for(const a in sp){const rs=L.filter(x=>x.a==a);if(!rs.length)continue;if(!rs.some(x=>x.tx==sp[a]))msg.push(a+' 줄의 세무구분은 "'+sp[a]+'"예요. '+(TXW[sp[a]]||''));}}}}
 return{ok:!msg.length,msg}}
-function newRows(){rows=[{s:'D',a:'',m:''},{s:'C',a:'',m:''}]}
-function openEv(id){cur=ALL().find(e=>e.id==id);fb=null;newRows();view='voucher';render()}
+function newRows(){rows=[{s:'D',a:'',p:'',tx:'',m:''},{s:'C',a:'',p:'',tx:'',m:''}]}
+function openEv(id){cur=ALL().find(e=>e.id==id);memoBuf=(cur&&S.rev[cur.id]&&S.rev[cur.id].memo)||'';fb=null;newRows();view='voucher';render()}
 function nav(v){view=v;cur=null;fb=null;render()}
-function sync(){document.querySelectorAll('.row').forEach((el,i)=>{rows[i].s=el.children[0].value;rows[i].a=el.children[1].value;rows[i].m=String(el.children[2].value).replace(/,/g,'')})}
-function addRow(){sync();rows.push({s:'D',a:'',m:''});render()}
+function sync(){document.querySelectorAll('.row').forEach((el,i)=>{if(!rows[i])return;const g=c=>{const e2=el.querySelector('.'+c);return e2?e2.value:''};rows[i].s=g('rs');rows[i].a=g('ra');rows[i].p=g('rp');rows[i].tx=g('rt');rows[i].m=String(g('rm')).replace(/,/g,'')});const mi=document.getElementById('vmemo');if(mi)memoBuf=mi.value}
+function addRow(){sync();rows.push({s:'D',a:'',p:'',tx:'',m:''});render()}
 function delRow(i){sync();if(rows.length>2)rows.splice(i,1);render()}
-function submit(){sync();const r=grade(rows,cur.a),st=S.done[cur.id]||{n:0};
-if(r.ok){S.done[cur.id]={ok:true,n:st.n+1};save();fb={ok:true,msg:['정답입니다. 전표가 원장에 반영되었어요.'+(st.n?'':' 한 번에 맞혔어요.')]}}
+function submit(){sync();const r=grade(rows,cur.a,cur),st=S.done[cur.id]||{n:0};
+if(r.ok){S.done[cur.id]={ok:true,n:st.n+1};if(memoBuf)S.rev[cur.id]={memo:memoBuf};save();fb={ok:true,msg:['정답입니다. 전표가 원장에 반영되었어요.'+(st.n?'':' 한 번에 맞혔어요.')]}}
 else{S.tries=S.tries||{};S.tries[cur.id]=(S.tries[cur.id]||0)+1;save();fb={ok:false,msg:r.msg}}
 render()}
-function show(){S.done[cur.id]={ok:false,seen:true};save();fb=null;render()}
-function ansTable(e){return'<table class="ans"><tr><th>구분</th><th>계정과목</th><th class="n">금액</th></tr>'+e.a.map(([s,a,m])=>'<tr><td>'+(s=='D'?'차변':'대변')+'</td><td>'+a+'</td><td class="n">'+W(m)+'</td></tr>').join('')+'</table>'}
+function show(){sync();S.done[cur.id]={ok:false,seen:true};save();fb=null;render()}
+function ansTable(e){const P=e&&e.reqP,T=e&&e.reqTx;let ex='';
+if(P)ex+='<p class="mut">거래처: '+(typeof P=='string'?P:Object.keys(P).map(k=>P[k]).filter((v,i,a)=>a.indexOf(v)==i).join(' / '))+'</p>';
+if(T)ex+='<p class="mut">세무구분: '+(typeof T=='string'?T:Object.keys(T).map(k=>k+' '+T[k]).join(' / '))+'</p>';
+return'<table class="ans"><tr><th>구분</th><th>계정과목</th><th class="n">금액</th></tr>'+e.a.map(([s,a,m])=>'<tr><td>'+(s=='D'?'차변':'대변')+'</td><td>'+a+'</td><td class="n">'+W(m)+'</td></tr>').join('')+'</table>'+ex}
 function inbox(){const E=EVD(),n=E.filter(e=>S.done[e.id]).length,ok=E.filter(e=>S.done[e.id]&&S.done[e.id].ok).length;
 return'<div class="sheet"><h2>오늘의 사건함</h2><p class="mut">?가 붙은 사건을 눌러 전표를 입력하세요. 처리 '+n+'/'+E.length+'건, 정답 '+ok+'건.</p>'+E.map(e=>{const d=S.done[e.id];return'<button class="ev" onclick="openEv('+e.id+')"><span class="q'+(d?d.ok?' ok':' see':'')+'">'+(d?d.ok?'✓':'…':'?')+'</span><span><b>'+e.t+'</b><span class="mut">'+(d?d.ok?'처리 완료':'정답 확인함':'전표 입력 대기')+'</span></span></button>'}).join('')+(n==E.length?'<div class="fb ok" style="margin-top:12px">'+S.day+'일차 전표를 모두 처리했어요. 결산실과 교육실도 둘러보세요. 하루 업무를 모두 마치면 사무실 복도 오른쪽 위의 "다음 날" 버튼으로 넘어갈 수 있어요.'+(S.day<MAXD?'':'<p>준비된 사건은 여기까지예요. 다음 사건은 이어서 추가할 수 있어요.</p>')+'</div>':'')+'</div>'}
-function voucher(){const d=S.done[cur.id];
-let h='<div class="sheet"><h2>'+cur.t+'</h2><p>'+cur.d+'</p>';
-if(d){h+='<p class="mut">'+(d.ok?'처리된 전표입니다.':'정답을 확인한 전표입니다.')+'</p>'+ansTable(cur)+'<div class="bar"><button class="btn" onclick="back()">돌아가기</button></div></div>';return h}
-h+='<div id="rows">'+rows.map((r,i)=>'<div class="row"><select><option value="D"'+(r.s=='D'?' selected':'')+'>차변</option><option value="C"'+(r.s=='C'?' selected':'')+'>대변</option></select><select><option value="">계정과목</option>'+ACC.map(a=>'<option'+(r.a==a?' selected':'')+'>'+a+'</option>').join('')+'</select><input class="num" type="text" inputmode="numeric" autocomplete="off" placeholder="금액" value="'+fmtN(r.m)+'"><button class="x" onclick="delRow('+i+')" aria-label="줄 삭제">×</button></div>').join('')+'</div>';
+function voucher(){const d=S.done[cur.id],rv=S.rev[cur.id]||{};
+let h='<div class="sheet"><h2>'+cur.t+'</h2>'+(cur.doc?evDoc(cur):'')+'<p>'+cur.d+'</p>';
+if(d){h+='<p class="mut">'+(d.ok?'처리된 전표입니다.':'정답을 확인한 전표입니다.')+'</p>'+ansTable(cur)+(rv.memo?'<p class="mut">전표 적요: '+esc(rv.memo)+'</p>':'')+'<div class="bar"><button class="btn" onclick="back()">돌아가기</button></div></div>';return h}
+h+=reqChips(cur);
+const opt=(arr,v)=>arr.map(x=>'<option value="'+(x=='해당없음'?'':x)+'"'+(((v||'')===(x=='해당없음'?'':x))?' selected':'')+'>'+x+'</option>').join('');
+h+='<div id="rows">'+rows.map((r,i)=>'<div class="row"><select class="rs"><option value="D"'+(r.s=='D'?' selected':'')+'>차변</option><option value="C"'+(r.s=='C'?' selected':'')+'>대변</option></select><select class="ra"><option value="">계정과목</option>'+ACC.map(a=>'<option'+(r.a==a?' selected':'')+'>'+a+'</option>').join('')+'</select><input class="num rm" type="text" inputmode="numeric" autocomplete="off" placeholder="금액" value="'+fmtN(r.m)+'"><button class="x" onclick="delRow('+i+')" aria-label="줄 삭제">×</button><select class="rp" aria-label="거래처">'+opt(PARTNERS,r.p)+'</select><select class="rt" aria-label="세무구분">'+opt(TAXES,r.tx)+'</select></div>').join('')+'</div>';
 const u=rows.reduce((t,r)=>{t[r.s]+=+r.m||0;return t},{D:0,C:0});
 h+='<div class="tot">차변 '+W(u.D)+' / 대변 '+W(u.C)+'</div><div class="bar"><button class="btn g" onclick="addRow()">줄 추가</button><button class="btn" onclick="submit()">전표 제출</button><button class="btn g" onclick="back()">나중에</button></div>';
+h+='<div style="margin-top:10px"><span class="mut">전표 적요 (거래 내용을 간단히)</span><input id="vmemo" type="text" maxlength="80" autocomplete="off" placeholder="예: 1월분 식자재 외상 매입" value="'+esc(memoBuf||rv.memo||'')+'" oninput="memoBuf=this.value" style="width:100%;margin-top:4px"></div>';
 if(fb)h+='<div class="fb'+(fb.ok?' ok':'')+'"><ul style="margin:0;padding-left:18px">'+fb.msg.map(m=>'<li>'+m+'</li>').join('')+'</ul>'+(fb.ok?'<div class="bar"><button class="btn" onclick="back()">돌아가기</button></div>':'<p class="mut">힌트: '+cur.h+'</p><div class="bar"><button class="btn g" onclick="show()">정답 보기</button></div>')+'</div>';
 return h+'</div>'}
 function vat(){const{b}=ledger(),sale=-(b['부가세예수금']||0),buy=b['부가세대급금']||0,pay=sale-buy,v=S.vat;
@@ -182,7 +341,7 @@ return'<div class="sheet"><h2>세무 신청 · 원천세</h2>'+(got?'<p class="m
 function chkTax(){const a=NV('#t1'),c=NV('#t2');S.tax=a==60000&&c==6000?{ok:true,msg:'일치합니다. 원천징수세액은 66,000원이고 예수금 잔액과 같아요.'}:{ok:false,msg:'금액이 달라요. 급여 2,000,000원에 3%와 0.3%를 각각 곱해 보세요.'};save();render()}
 function fund(){const{b,log}=ledger();
 const row=a=>{const i=log.filter(l=>l.a==a).reduce((t,l)=>t+l.i,0),o=log.filter(l=>l.a==a).reduce((t,l)=>t+l.o,0);return'<tr><td>'+a+'</td><td class="n">'+W(OPEN[a])+'</td><td class="n">'+W(i)+'</td><td class="n">'+W(o)+'</td><td class="n">'+W(b[a])+'</td></tr>'};
-return'<div class="sheet"><h2>자금일보 · 누적 현황</h2><table><tr><th>구분</th><th class="n">전일</th><th class="n">입금</th><th class="n">출금</th><th class="n">잔액</th></tr>'+row('보통예금')+row('현금')+'</table></div><div class="sheet"><h2>자금 변동 내역 (최근 40건)</h2>'+(log.length?'<table>'+log.slice(-40).map(l=>'<tr><td>'+l.t+'<br><span class="mut">'+l.a+'</span></td><td class="n" style="color:var(--'+(l.i?'ok':'bad')+')">'+(l.i?'+'+W(l.i):'-'+W(l.o))+'</td></tr>').join('')+'</table>':'<p class="mut">아직 반영된 자금 거래가 없어요. 회계팀에서 전표를 처리하세요.</p>')+'</div>'}
+return reconCard()+'<div class="sheet"><h2>자금일보 · 누적 현황</h2><table><tr><th>구분</th><th class="n">전일</th><th class="n">입금</th><th class="n">출금</th><th class="n">잔액</th></tr>'+row('보통예금')+row('현금')+'</table></div><div class="sheet"><h2>자금 변동 내역 (최근 40건)</h2>'+(log.length?'<table>'+log.slice(-40).map(l=>'<tr><td>'+l.t+'<br><span class="mut">'+l.a+'</span></td><td class="n" style="color:var(--'+(l.i?'ok':'bad')+')">'+(l.i?'+'+W(l.i):'-'+W(l.o))+'</td></tr>').join('')+'</table>':'<p class="mut">아직 반영된 자금 거래가 없어요. 회계팀에서 전표를 처리하세요.</p>')+'</div>'}
 const MAXD=365,WK=['월','화','수','목','금','토','일'];
 const dl=d=>{const t=new Date(Date.UTC(2023,0,1+d));return d+'일차 · '+(t.getUTCMonth()+1)+'월 '+t.getUTCDate()+'일 '+WK[(d-1)%7]+'요일'};
 const ALL=()=>EV.concat(S.ex||[]);
@@ -249,6 +408,51 @@ const RQ=[
 {id:3,day:2,t:'4호점 주방 리모델링 선급금 요청',from:'구매팀 김대리',amt:'5,500,000원 (선급)',docs:['견적서: 대성공사, 공급가액 5,000,000원 + 부가세 500,000원','지급 요청서의 입금 계좌 예금주: 김OO (개인)','계약서 없음, 세금계산서는 발행 전','결재선: 팀장 결재만 있음 (300만 원 초과는 본부장 결재 필요)','예산: 시설 보수 예산 잔여 4,000,000원'],bad:{'공급자 일치':'견적서 업체는 대성공사인데 입금 계좌 예금주는 개인이에요. 가공 거래나 횡령 위험 신호예요.','계약·견적 근거':'계약서 없이 선급금부터 달라는 건 위험해요.','결재 한도·예산':'300만 원 초과인데 본부장 결재가 없고, 5,500,000원은 잔여 예산 4,000,000원도 넘어요.'},st:['4호점 주방: 취득 4년 전, 점검 B등급(양호)','내용연수 10년 중 4년 사용, 장부가액은 취득가의 약 60%','최근 1년 고장·수리 이력 없음','요청 사유는 동선 변경, 긴급성 낮음'],dec:'반려',why:'공급자와 계좌가 다르고 계약서·결재·예산이 모두 부족해요. 보완만으로 해결하기 어려운 위험 신호가 겹쳐 반려가 맞아요.'},
 {id:4,day:3,t:'5호점 간판 교체 결제 요청',from:'구매팀 박사원',amt:'4,400,000원 (부가세 포함)',docs:['견적서와 전자세금계산서: 한빛사인, 공급가액 4,000,000원 + 부가세 400,000원, 정상','계약서 첨부, 결재선: 팀장, 본부장 결재 완료','예산 잔여 충분','지급 이력: 지난달 5일 한빛사인에 4,400,000원 지급 내역 있음 (품목: 5호점 간판 교체)'],bad:{'중복 지급':'지난달에 같은 업체에 같은 금액, 같은 품목으로 이미 지급했어요. 이중 지급 가능성이 있어요.'},st:['5호점 간판: 설치 3년, 점검 결과 양호, LED 모듈 교체 이력 있음','지난달 같은 업체에서 간판 교체를 이미 진행한 지급 이력이 있음','신규 교체 필요성 낮음'],dec:'보류',why:'증빙은 정상이지만 중복 지급 의심이 있어요. 구매팀에 확인이 끝날 때까지 지급을 멈추는 보류가 적절해요.'}
 ];
+/* ===== 결재실: 타 부서 지출결의서 검토(승인·반려) ===== */
+const XRS=[['proof','증빙 미비 (정규증빙 아님)'],['acc','계정과목 오류'],['nondeduct','매입세액 불공제 누락'],['amt','금액 불일치'],['limit','결재선·예산 초과'],['dup','중복 지급 의심']];
+const XD=[
+{id:'x1',day:2,dept:'영업팀',who:'김대리',t:'거래처 미팅 식사비 330,000원 결의',amt:330000,pay:'법인카드(신한카드)',acct:'복리후생비',tx:'과세(10%)',
+ docs:['법인카드 매출전표 1매 — 가맹점 한우마을 광교점, 2023-01-03 19:42, 승인 330,000원','참석자 명단: 영업팀 2명 + 거래처 A사 3명, 미팅 일정 메모','결재선: 팀장 결재 완료 (100만 원 이하)','예산: 영업 판촉비 잔여분 충분'],
+ items:[['거래처 A사 담당자 미팅 식사 (5명)','복리후생비',330000]],
+ bad:['acc','nondeduct'],okR:['acc','nondeduct'],dec:'반려',
+ whyTxt:{acc:'거래처 담당자와의 식사는 접대비예요. 복리후생비는 우리 임직원의 복지를 위해 쓰는 계정이라 목적이 달라요.',nondeduct:'접대비에 포함된 매입세액 30,000원은 공제 대상이 아니에요. 세액을 떼지 않고 330,000원 전액을 접대비로 처리해야 해요.'},
+ why:'거래처 담당자와의 식사는 접대비로 처리하고, 접대비 매입세액은 불공제로 두어야 해요. 계정과 세무구분을 고쳐 다시 올려야 합니다.'},
+{id:'x2',day:3,dept:'마케팅팀',who:'박사원',t:'지역 생활정보지 광고 게재비 1,100,000원 결의',amt:1100000,pay:'보통예금 이체',acct:'광고선전비',tx:'과세(10%)',
+ docs:['전자세금계산서 1매 — 공급자 (주)우리미디어, 공급가액 1,000,000원 + 부가세 100,000원','광고 게재 계약서 및 지면 견본 첨부','결재선: 팀장·본부장 결재 완료 (300만 원 이하)','예산: 마케팅비 잔여 3,000,000원'],
+ items:[['지역 생활정보지 1월 2주차 광고 게재','광고선전비',1100000]],
+ bad:[],okR:[],dec:'승인',whyTxt:{},
+ why:'증빙(세금계산서), 계정(광고선전비), 세무구분(과세·매입세액 공제 대상), 금액, 결재선이 모두 맞아요. 그대로 지급하면 됩니다.'},
+{id:'x3',day:3,dept:'영업팀',who:'이주임',t:'거래처 담당자 선물 구입 550,000원 결의',amt:550000,pay:'법인카드(신한카드)',acct:'소모품비',tx:'과세(10%)',
+ docs:['간이영수증 1매 — 상호·사업자번호·거래일자 없음, 금액 550,000원','선물 수령처: 거래처 A사 담당자 2명','결재선: 팀장 결재 완료','예산: 영업 판촉비 잔여분 충분'],
+ items:[['거래처 담당자 명절 선물(한우 세트 2개)','소모품비',550000]],
+ bad:['proof','acc'],okR:['proof','acc','nondeduct'],dec:'반려',
+ whyTxt:{proof:'3만 원을 넘는 지출은 세금계산서·계산서·카드전표 같은 정규증빙이 필요해요. 간이영수증만으로는 매입세액 공제도, 비용 인정도 위험해요.',acc:'거래처 담당자에게 준 선물은 접대비예요. 소모품비로 올리면 비용 성격이 달라져 손익과 세무조정이 틀어져요.',nondeduct:'접대비로 바로잡으면 매입세액은 불공제로 두어야 해요.'},
+ why:'3만 원을 넘는 지출인데 정규증빙이 없고, 거래처 선물은 접대비인데 소모품비로 올렸어요. 증빙과 계정을 고친 뒤 다시 올려야 합니다.'}
+];
+let xPick='';
+function xr(id){view='xreq';cur=XD.find(x=>x.id==id);xPick='';fb=null;render()}
+function xsel(d){xPick=d;render()}
+function xreset(id){delete S.xd[id];save();xr(id)}
+function xsub(){const x=cur,st=S.xd[x.id]||{};
+const pick=[].slice.call(document.querySelectorAll('.xrk')).filter(e=>e.checked).map(e=>e.value);
+const bad=x.bad||[],okR=x.okR||bad;
+const reasonOk=bad.every(b=>pick.indexOf(b)>=0)&&pick.every(b=>okR.indexOf(b)>=0);
+const ok=!!xPick&&xPick==x.dec&&(x.dec=='승인'||reasonOk);
+S.xd[x.id]={dec:xPick,why:pick,ok,n:(st.n||0)+1};save();render()}
+function xreq(){const x=cur,a=S.xd[x.id],Q=String.fromCharCode(39);
+let h='<div class="sheet"><h2>'+esc(x.t)+'</h2><p class="mut">'+esc(x.dept)+' · '+esc(x.who)+' · 지급방법 '+esc(x.pay)+'</p>';
+h+='<table><tr><td>부서가 올린 계정과목</td><td class="n"><b>'+esc(x.acct)+'</b></td></tr><tr><td>부서가 표시한 세무구분</td><td class="n">'+esc(x.tx)+'</td></tr><tr><td>지출 금액</td><td class="n"><b>'+W(x.amt)+'원</b></td></tr></table>';
+h+='<h2 style="margin-top:12px;font-size:15px">첨부 증빙</h2>'+li(x.docs);
+h+='<h2 style="margin-top:12px;font-size:15px">지출 내역</h2><table>'+x.items.map(it=>'<tr><td>'+esc(it[0])+'</td><td>'+esc(it[1])+'</td><td class="n">'+W(it[2])+'</td></tr>').join('')+'</table>';
+if(!a){
+h+='<h2 style="margin-top:12px;font-size:15px">검토 결정</h2><p class="mut">증빙·계정·세무구분·금액·결재선을 확인하고 결정하세요. 반려할 때는 사유를 정확히 골라야 해요.</p><div class="bar"><button class="btn'+(xPick=='승인'?'':' g')+'" onclick="xsel('+Q+'승인'+Q+')">승인</button><button class="btn'+(xPick=='반려'?'':' g')+'" onclick="xsel('+Q+'반려'+Q+')">반려</button></div>';
+ if(xPick=='반려')h+='<h2 style="margin-top:12px;font-size:15px">반려 사유</h2>'+XRS.map(r=>'<label class="rsn"><input type="checkbox" class="xrk" value="'+r[0]+'"> '+r[1]+'</label>').join('')+'<div class="bar"><button class="btn" onclick="xsub()">반려 처리</button></div>';
+ if(xPick=='승인')h+='<div class="bar"><button class="btn" onclick="xsub()">승인 처리</button></div>';
+}else{
+ const rows=XRS.filter(r=>(x.bad||[]).indexOf(r[0])>=0||(x.okR||[]).indexOf(r[0])>=0||(a.why||[]).indexOf(r[0])>=0).map(r=>{const need=(x.bad||[]).indexOf(r[0])>=0,f=(a.why||[]).indexOf(r[0])>=0;
+  return'<li><b>'+r[1]+'</b>: '+(need?(f?'정확히 짚었어요.':'놓쳤어요.'):(f?'타당한 지적이에요.':'이 항목은 문제가 없어요.'))+(x.whyTxt&&x.whyTxt[r[0]]?' '+x.whyTxt[r[0]]:'')+'</li>'}).join('');
+ h+='<div class="fb'+(a.ok?' ok':'')+'"><p><b>'+((a.ok)?'적절한 결정이에요.':(a.dec==x.dec?'결정 방향은 맞지만 사유가 부족해요.':'결정을 다시 생각해 보세요.'))+'</b> 내 결정은 '+a.dec+', 적절한 결정은 '+x.dec+'입니다.</p><p>'+x.why+'</p><ul style="margin:0;padding-left:18px">'+(rows||'<li>이 건은 지적할 사유가 없는 정상 결의서예요.</li>')+'</ul></div><div class="bar">'+(a.ok?'':'<button class="btn" onclick="xreset('+Q+x.id+Q+')">다시 검토</button>')+'<button class="btn g" onclick="nav('+Q+'ap'+Q+')">목록으로</button></div>'}
+return h+'</div>'}
 
 /* ===== 1년치 자동 생성기: 전표·결재 품의·경영 선택·경제 뉴스 (날짜마다 다르게, 모든 사용자에게 같은 내용) ===== */
 function genYear(C){
@@ -470,7 +674,7 @@ function clList(){return[
 {id:'q4',t:'4분기 결산서',due:eDay(12)+1,p:[sDay(10),eDay(12)],end:eDay(12),k:'Q',prev:[sDay(7),eDay(9)]},
 {id:'fy',t:'연간 결산서 (법인세 추산)',due:eDay(12)+1,p:[0,eDay(12)],end:eDay(12),k:'Y',prev:null}]}
 const clDone=c=>!!tfS('c'+c.id).done;
-const BSA=['현금','보통예금','카드매출미수금','배달앱미수금','단기대여금','선급금','선납세금','부가세대급금','원재료','비품','시설장치','감가상각누계액'],BSL=['외상매입금','미지급금','예수금','부가세예수금','단기차입금','4대보험예수금','미지급비용','미지급세금'];
+const BSA=['현금','보통예금','카드매출미수금','배달앱미수금','단기대여금','가지급금','선급금','선급비용','선납세금','부가세대급금','미수수익','원재료','비품','시설장치','감가상각누계액'],BSL=['외상매입금','미지급금','예수금','부가세예수금','단기차입금','4대보험예수금','미지급비용','가수금','미지급세금'];
 function clCalc(c){const b=sumP(c.p[0],c.p[1]),pl=plOf(b),bs=balTo(c.end);
  const A=BSA.reduce((t,a)=>t+(bs[a]||0),0),L=BSL.reduce((t,a)=>t-(bs[a]||0),0),pa=ACC.filter(a=>TY[a]=='수익'||TY[a]=='비용').reduce((t,a)=>t-(bs[a]||0),0),cap=-(bs['자본금']||0);
  const tax=c.k=='Y'?corpTax(Math.max(0,pl.pre)):0;
@@ -634,6 +838,7 @@ function syOff(){syncCode='';try{localStorage.removeItem('sc_sync')}catch(e){}sy
 function syExport(){const o={v:1,app:'jobsim',S,g:myG,name:prNick,co:coName,at:Date.now()},b=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jobsim-save-day'+S.day+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);syMsg='기록 파일을 저장했어요.';syUpd()}
 function syImport(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.S||typeof o.S!='object')throw 0;syMsg='';syAsk({S:o.S,g:o.g,name:o.name,co:o.co},null,'파일')}catch(e){syMsg='기록 파일을 읽지 못했어요.';render()}};r.onerror=()=>{syMsg='기록 파일을 읽지 못했어요.';render()};r.readAsText(f)}
+function accNote(){return'<div class="sheet"><h2>2년차 실무 노트</h2><p class="mut">전표를 치기 전에 헷갈리는 계정과 세무구분만 모았어요.</p><table><tr><th>계정</th><th>성격</th><th>이럴 때 써요</th></tr><tr><td>선급비용</td><td>자산</td><td>보험료·임차료처럼 여러 달치를 미리 냈을 때. 사용한 달에 보험료·임차료로 옮겨요.</td></tr><tr><td>미수수익</td><td>자산</td><td>이자처럼 기간은 지났는데 아직 입금되지 않은 수익의 받을 권리</td></tr><tr><td>가지급금</td><td>자산</td><td>출장비처럼 정산 전에 직원에게 미리 준 돈</td></tr><tr><td>가수금</td><td>부채</td><td>입금자·내용을 모르는 돈을 임시로 받아 둘 때. 확인되면 본계정으로 대체해요.</td></tr><tr><td>보험료</td><td>비용</td><td>화재·배상책임 등 보험료 중 이번 기간 사용분</td></tr><tr><td>차량유지비</td><td>비용</td><td>업무용 차량의 유류비·정비비 (사업용이면 매입세액 공제 가능)</td></tr></table><h2 style="margin-top:14px;font-size:15px">세무구분 세 가지</h2><table><tr><td>과세(10%)</td><td>공급가액과 부가세를 나눠 부가세대급금으로 올려요. 매입세액 공제 대상.</td></tr><tr><td>면세</td><td>농산물·보험료처럼 세액이 없어요. 계산서(세액 0원)를 받고 부가세를 떼지 않아요.</td></tr><tr><td>불공제</td><td>접대비처럼 매입세액 공제가 안 되는 지출. 세액을 분리하지 않고 전액 비용이에요.</td></tr></table><p class="mut">3만 원을 넘는 지출은 간이영수증이 아니라 세금계산서·계산서·카드전표 같은 정규증빙이 필요해요.</p></div>'}
 function syncSheet(){if(mode=='tour')return'';
  let h='<div class="sheet"><h2>기기 간 이어하기</h2><p class="mut">핸드폰에서 하던 기록을 컴퓨터에서도 이어서 할 수 있어요. 코드를 알면 누구나 이 기록을 볼 수 있으니 남에게 알려주지 마세요.</p>';
  if(syPend)h+='<div class="fb"><p><b>이 기기의 기록이 바뀌어요.</b></p><p class="mut">지금 이 기기: '+dl(syPend.md)+' · 전표 '+syPend.mn+'건<br>불러올 '+syPend.label+': '+dl(syPend.d)+' · 전표 '+syPend.n+'건</p><div class="bar"><button class="btn" onclick="syOk()">불러온 기록으로 바꾸기</button><button class="btn g" onclick="syNo()">취소</button></div></div>';
@@ -652,7 +857,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&syCan())sy
 function rq(id){view='req';cur=RQ.find(r=>r.id==id);render()}
 function decide(d){const r=cur,fl=[...document.querySelectorAll('.ck:checked')].map(x=>+x.value),ok=d==r.dec;S.ap[r.id]={dec:d,fl,ok};if(ok&&r.ev&&!S.ex.some(e=>e.id==100+r.id))S.ex.push({id:100+r.id,day:S.day,...r.ev});save();render()}
 function redo(){delete S.ap[cur.id];save();render()}
-function apl(){return'<div class="sheet"><h2>결제 품의함</h2><p class="mut">구매팀이 올린 결제 요청이에요. 증빙을 확인하고 승인, 반려, 보류를 결정하세요. 승인한 건만 전표 입력 사건으로 넘어가요.</p>'+RQ.filter(r=>r.day<=S.day&&(!S.ap[r.id]||r.day>S.day-10)).map(r=>{const a=S.ap[r.id];return'<button class="ev" onclick="rq('+r.id+')"><span class="q'+(a&&a.ok?' ok':'')+'">'+(a?a.ok?'✓':'!':'?')+'</span><span><b>'+r.t+'</b><span class="mut">'+r.from+' · '+r.amt+(a?' · 내 결정: '+a.dec:'')+'</span></span></button>'}).join('')+'</div>'}
+function apl(){const Q=String.fromCharCode(39);
+let h='<div class="sheet"><h2>결제 품의함</h2><p class="mut">구매팀이 올린 결제 요청이에요. 증빙을 확인하고 승인, 반려, 보류를 결정하세요. 승인한 건만 전표 입력 사건으로 넘어가요.</p>';
+h+=RQ.filter(r=>r.day<=S.day&&(!S.ap[r.id]||r.day>S.day-10)).map(r=>{const a=S.ap[r.id];return'<button class="ev" onclick="rq('+r.id+')"><span class="q'+(a&&a.ok?' ok':'')+'">'+(a?a.ok?'✓':'!':'?')+'</span><span><b>'+r.t+'</b><span class="mut">'+r.from+' · '+r.amt+(a?' · 내 결정: '+a.dec:'')+'</span></span></button>'}).join('');
+h+='</div>';
+const X=XD.filter(x=>x.day<=S.day&&(!S.xd[x.id]||x.day>S.day-10));
+h+='<div class="sheet"><h2>타 부서 지출결의서 검토</h2><p class="mut">영업팀·마케팅팀이 올린 지출결의서예요. 증빙과 계정, 세무구분(불공제)을 확인하고 승인하거나 반려 사유를 골라 돌려보내세요. 2년차 담당자가 1차 검토를 맡는 자리예요.</p>';
+if(!X.length)h+='<p class="mut">지금 검토할 결의서가 없어요.</p>';
+X.forEach(x=>{const a=S.xd[x.id];
+h+='<button class="ev" onclick="xr('+Q+x.id+Q+')"><span class="q'+(a&&a.ok?' ok':'')+'">'+(a?(a.ok?'✓':'!'):'?')+'</span><span><b>'+esc(x.t)+'</b><span class="mut">'+esc(x.dept)+' · '+W(x.amt)+'원 · '+esc(x.acct)+(a?' · 내 결정: '+a.dec:'')+'</span></span></button>'});
+h+='</div>';
+return h}
 function req(){const r=cur,a=S.ap[r.id];
 let h='<div class="sheet"><h2>'+r.t+'</h2><p class="mut">'+r.from+' · 요청 금액 '+r.amt+'</p>'+li(r.docs)+(r.st?'<h2 style="margin-top:12px">자산 현황</h2>'+li(r.st):'')+'<h2 style="margin-top:12px">검토 체크</h2><p class="mut">문제가 있다고 판단한 항목에 체크하세요.</p>'+CK.map((c,i)=>'<label style="display:block;margin:6px 0"><input type="checkbox" class="ck" value="'+i+'"'+(a&&a.fl.includes(i)?' checked':'')+(a?' disabled':'')+'> '+c+'</label>').join('');
 if(!a)h+='<div class="bar"><button class="btn" onclick="decide(\'승인\')">승인</button><button class="btn g" onclick="decide(\'보류\')">보류(보완 요청)</button><button class="btn g" onclick="decide(\'반려\')">반려</button></div>';
@@ -842,7 +1057,7 @@ return'<div class="stage"><canvas id="cv" role="application" aria-label="본사 
 +'<div class="pad" aria-hidden="true">'+[['u','▲'],['l','◀'],['d','▼'],['r','▶']].map(([d,t])=>'<button data-d="'+d+'" onpointerdown="padHold(\''+d+'\',1)" onpointerup="padHold(\''+d+'\',0)" onpointerleave="padHold(\''+d+'\',0)" onpointercancel="padHold(\''+d+'\',0)">'+t+'</button>').join('')+'</div>'
 +'<p class="hint">화면을 눌러 걸어가거나 방향키(WASD)로 움직여요. 책상 위 노란 표시 가까이에서 Space 또는 E를 누르면 열려요. 방이나 엘리베이터를 두 번 누르면(더블클릭) 바로 들어가요. 아래쪽 엘리베이터 앞에서 Space 또는 E를 누르면 1층으로 내려가요. 왼쪽 위 ?에는 상사와 동료의 요청이 가끔 도착해요(Q).</p>'
 +'<details class="qm"><summary>방 목록으로 바로 이동</summary><div class="bar"><button class="btn g" onclick="goCafe(1)">엘리베이터 (1층으로)</button>'+HOT.map((h,j)=>'<button class="btn g" onclick="openRoom('+j+')">'+ROOMS[h.i].n+'</button>').join('')+'</div></details>'}
-function badges(){const d=S.day;return{inbox:EVD().filter(e=>!S.done[e.id]).length,ap:RQ.filter(r=>r.day<=d&&!S.ap[r.id]).length,quiz:qids(d).filter(id=>S.q[d+'-'+id]===undefined).length,biz:DC[d]&&!S.dec[d]?1:0}}
+function badges(){const d=S.day;return{inbox:EVD().filter(e=>!S.done[e.id]).length,ap:RQ.filter(r=>r.day<=d&&!S.ap[r.id]).length+XD.filter(x=>x.day<=d&&!S.xd[x.id]).length,quiz:qids(d).filter(id=>S.q[d+'-'+id]===undefined).length,biz:DC[d]&&!S.dec[d]?1:0}}
 /* ----- 건물 외관 (시작·출근 화면) ----- */
 let doorOpen=0;
 function facade(open){doorOpen=open;const cv=$('#fc');if(!cv)return;const dpr=Math.min(window.devicePixelRatio||1,3),cw=cv.clientWidth||360;sc=cw*dpr/384;cv.width=Math.round(384*sc);cv.height=Math.round(176*sc);cx=cv.getContext('2d');
@@ -857,7 +1072,7 @@ R('#6b7280',0,152,384,24);R('#7b8494',0,152,384,3);R('#5b6472',0,164,384,1);
 R('#4b5563',78,142,22,10);R('#2f7d4f',80,128,18,15);R('#4caf6a',84,131,10,7);R('#4b5563',284,142,22,10);R('#2f7d4f',286,128,18,15);R('#4caf6a',290,131,10,7);
 person(192,170,Object.assign(meLook(),{dir:'u'}))}
 function facadeInit(){const cv=$('#fc');if(!cv)return;cancelAnimationFrame(raf);if(view=='gate'&&doorAnim){doorAnim=false;const t0=performance.now(),st=t=>{const o=Math.min(1,(t-t0)/800);if(!$('#fc'))return;facade(o);if(o<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)}else facade(view=='gate'?1:0)}
-function rst(){if(!rstArm){rstArm=true;render();return}rstArm=false;S={done:{},vat:null,tax:null,day:1,notes:{},q:{},fx:[],dec:{},ap:{},ex:[],tr:{},nq:{},bk:null,tx:null};save();begin()}
+function rst(){if(!rstArm){rstArm=true;render();return}rstArm=false;S={done:{},vat:null,tax:null,day:1,notes:{},q:{},fx:[],dec:{},ap:{},ex:[],tr:{},nq:{},rev:{},xd:{},bk:null,tx:null};save();begin()}
 /* ---------- 새 업무: 숫자 문제 ---------- */
 const NQ={
 i1:{q:'단기차입금 24,000,000원, 연 이자율 6%입니다. 한 달 이자는 얼마일까요?',a:120000,h:'원금 × 연 이자율 ÷ 12개월로 구해요.',w:'24,000,000 × 6% ÷ 12 = 120,000원'},
@@ -872,7 +1087,7 @@ function chkN(k){const v=NV('#n_'+k);S.nq[k]={v,ok:v==NQ[k].a};save();render()}
 const xb=e=>{const d=S.done[e.id];return`<button class="ev" onclick="openEv(${e.id})"><span class="q${d?d.ok?' ok':' see':''}">${d?d.ok?'✓':'…':'?'}</span><span><b>${e.t}</b><span class="mut">${d?d.ok?'처리 완료':'정답 확인함':'전표 입력 대기'}</span></span></button>`};
 const xl=t=>ALL().filter(e=>e.x==t&&(e.day||1)<=S.day&&((e.day||1)>S.day-40||!S.done[e.id])).map(xb).join('')||'<p class="mut">아직 열리지 않았어요.</p>';
 const XR={close:'rep',pay:'tx'};
-function back(){nav(cur&&cur.x?XR[cur.x]:'inbox')}
+function back(){if(cur&&view=='voucher'){sync();if(memoBuf){const o=S.rev[cur.id]||(S.rev[cur.id]={});o.memo=memoBuf;save()}}nav(cur&&cur.x?XR[cur.x]:'inbox')}
 function nonop(b,rv,cost){const ii=-(b['이자수익']||0),ie=b['이자비용']||0,tc=b['법인세비용']||0;return(ii?`<tr><td>이자수익</td><td class="n">+${W(ii)}</td></tr>`:'')+(ie?`<tr><td>이자비용</td><td class="n">-${W(ie)}</td></tr>`:'')+`<tr><th>세전이익(가결산)</th><th class="n">${W(rv-cost+ii-ie)}</th></tr>`+(tc?`<tr><td>법인세비용</td><td class="n">-${W(tc)}</td></tr><tr><th>당기순이익</th><th class="n">${W(rv-cost+ii-ie-tc)}</th></tr>`:'')}
 function loan(){const{b}=ledger(),g=a=>b[a]||0;
 return`<div class="sheet"><h2>차입금·대여금</h2><table><tr><td>단기차입금 잔액</td><td class="n">${W(-g('단기차입금'))}</td></tr><tr><td>단기대여금 잔액</td><td class="n">${W(g('단기대여금'))}</td></tr><tr><td>미지급비용(이자)</td><td class="n">${W(-g('미지급비용'))}</td></tr><tr><td>이자수익 누계</td><td class="n">${W(-g('이자수익'))}</td></tr><tr><td>이자비용 누계</td><td class="n">${W(g('이자비용'))}</td></tr></table><p class="mut">가정: 차입금 연 6%, 대여금 연 5%. 실행, 이자, 상환 전표는 회계팀 사건함(4~6일차)에서 입력해요.</p>${nqRow('i1')}${nqRow('i2')}${nqRow('i3')}</div>`}
@@ -891,7 +1106,7 @@ function closeSheet(){return`<div class="sheet"><h2>월말 결산 분개 실습<
 function resetSheet(){return mode=='tour'?'':`<div class="sheet"><h2>처음부터 다시</h2><p class="mut">진행 기록을 모두 지우고 1일차로 돌아가요.</p><div class="bar"><button class="btn g" onclick="rst()">${rstArm?'정말 지울까요? 한 번 더 누르세요':'처음부터 다시'}</button></div></div>`}
 /* ---------- 시작 화면과 구경 모드 ---------- */
 function start(){return`<canvas id="fc" class="fcv" aria-label="본사 입구"></canvas><div class="sheet"><h2>${coNm()} 본사 회계팀</h2><p>가상의 식당 회사 회계팀 사무실이에요. 사무실을 걸어 다니며 실제 회계 업무를 해볼 수 있어요. 구경하기는 예시가 채워진 화면을 저장 없이 둘러봐요.</p></div>`}
-function sample(){const s={done:{},vat:null,tax:null,day:6,notes:{},q:{},fx:[],dec:{},ap:{},ex:[],tr:{},nq:{},bk:null,tries:{}};
+function sample(){const s={done:{},vat:null,tax:null,day:6,notes:{},q:{},fx:[],dec:{},ap:{},ex:[],tr:{},nq:{},rev:{},xd:{},bk:null,tries:{}};
 [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,21].forEach(i=>s.done[i]={ok:true,n:1});
 s.ap[1]={dec:'승인',fl:[],ok:true};s.ex.push({id:101,day:6,...RQ[0].ev});s.done[101]={ok:true,n:1};
 s.nq.i1={v:120000,ok:true};s.nq.p1={v:280650,ok:true};return s}
@@ -963,13 +1178,13 @@ catch(e){clearTimeout(tm);gbMsg='방명록을 불러오지 못했어요.';gbList
 /* ---------- 화면 ---------- */
 function render(){
 cancelAnimationFrame(raf);
-const on=view=='voucher'?(cur&&cur.x?XR[cur.x]:'inbox'):view=='req'?'ap':view,R0=ROOMS.find(r=>r.k==on);
+const on=view=='voucher'?(cur&&cur.x?XR[cur.x]:'inbox'):(view=='req'||view=='xreq')?'ap':view,R0=ROOMS.find(r=>r.k==on);
 if(view!=lastView){rstArm=false;lastView=view;window.scrollTo(0,0)}
 $('#sub').textContent=dl(S.day)+' · 회계 담당자'+(mode=='tour'?' · 구경 중':'');
 $('#nav').innerHTML=R0?'<button class="on" onclick="leave()">← 사무실로</button><span class="rn">'+R0.n+'</span>':'<span class="rn">'+(view=='start'?'본사 입구':'본사 사무실')+'</span>';
 const m=$('#m');m.className=view=='map'?'map':view=='gate'||view=='start'?'gate':'room';
-let body=view=='inbox'?inbox():view=='voucher'?voucher():view=='vat'?vat():view=='tax'?tax():view=='meet'?meet():view=='rep'?rep():view=='quiz'?quiz():view=='biz'?biz():view=='ap'?apl():view=='req'?req():view=='tx'?tx():view=='rec'?rec():view=='fund'?fund():view=='map'?map():view=='start'?start():map();
-if(view=='fund')body+=loan()+bank();else if(view=='tx')body+=txFil()+pay();else if(view=='rep')body+=repFil()+closeSheet();else if(view=='rec')body+=syncSheet()+resetSheet();
+let body=view=='inbox'?inbox():view=='voucher'?voucher():view=='vat'?vat():view=='tax'?tax():view=='meet'?meet():view=='rep'?rep():view=='quiz'?quiz():view=='biz'?biz():view=='ap'?apl():view=='req'?req():view=='xreq'?xreq():view=='tx'?tx():view=='rec'?rec():view=='fund'?fund():view=='map'?map():view=='start'?start():map();
+if(view=='fund')body+=loan()+bank();else if(view=='tx')body+=txFil()+pay();else if(view=='rep')body+=repFil()+closeSheet();else if(view=='rec')body+=accNote()+syncSheet()+resetSheet();
 const tb=mode=='tour'?'<div class="sheet tbn"><span><b>구경 중이에요.</b> 입력해도 저장되지 않아요.</span><button class="btn" onclick="exitTour()">처음으로</button></div>':'';
 m.innerHTML=tb+(R0?'<div class="sheet rbn"><b>'+R0.n+'</b><span class="mut">'+R0.d+'</span></div>':'')+body;
 if(view=='map')mapInit();
@@ -1141,7 +1356,7 @@ function prSheet(){return'<div class="sheet"><h2>접속자</h2><p class="mut" id
 /* ===== 내 정보: 계정 저장 · 캐릭터 · 처음부터 다시 ===== */
 let acSync='',acTimer=0,acLoaded=false,acTried=false,acArm=false,acArmT=0;
 function acCan(){return !!(gbDb&&gbUid&&gbCan&&!fbMode)}
-function acNorm(x){x=x||{};x.done=x.done||{};x.day=x.day||1;x.notes=x.notes||{};x.q=x.q||{};x.fx=x.fx||[];x.dec=x.dec||{};x.ap=x.ap||{};x.ex=x.ex||[];x.tr=x.tr||{};x.nq=x.nq||{};return x}
+function acNorm(x){x=x||{};x.done=x.done||{};x.day=x.day||1;x.notes=x.notes||{};x.q=x.q||{};x.fx=x.fx||[];x.dec=x.dec||{};x.ap=x.ap||{};x.ex=x.ex||[];x.tr=x.tr||{};x.nq=x.nq||{};x.rev=x.rev||{};x.xd=x.xd||{};return x}
 function cloudSave(){if(fbMode){if(syCan()){syStat='저장 중';clearTimeout(syTimer);syTimer=setTimeout(syPush,1500)}return}if(!acCan()||!acLoaded||mode=='tour')return;acSync='저장 중';clearTimeout(acTimer);acTimer=setTimeout(acPush,1500)}
 function acPush(){if(!acCan()||mode=='tour')return;
 try{const p=gbDb.doc('progress/'+gbUid).set({data:JSON.stringify(S),at:S.at||Date.now(),g:myG,name:prNick,co:coName});
@@ -1408,8 +1623,8 @@ const qsOffice=()=>view!='town'&&view!='cafe'&&view!='gate'&&view!='start';
 const qsNum=ks=>ks.every(k=>S.nq&&S.nq[k]&&S.nq[k].ok);
 function qsDefs(){const d=S.day,tr=Object.keys(S.tries||{}).length,
 fi=ALL().filter(e=>S.done[e.id]&&S.done[e.id].ok&&!(S.tries&&S.tries[e.id])).length,
-apBad=()=>RQ.some(r=>S.ap[r.id]&&!S.ap[r.id].ok),
-apNew=()=>RQ.some(r=>r.day<=d&&!S.ap[r.id]),
+apBad=()=>RQ.some(r=>S.ap[r.id]&&!S.ap[r.id].ok)||XD.some(x=>x.day<=d&&S.xd[x.id]&&!S.xd[x.id].ok),
+apNew=()=>RQ.some(r=>r.day<=d&&!S.ap[r.id])||XD.some(x=>x.day<=d&&!S.xd[x.id]),
 cl=[31,32,33];
 return[
 {id:'inbox-'+d,ty:'req',from:'김 팀장 (상사)',t:'오늘 전표 마감',m:'오늘 사건함에 올라온 전표를 퇴근 전까지 모두 처리해 주세요. 막히면 힌트를 보고, 그래도 어려우면 정답을 확인한 뒤 자료실에서 복습하세요.',go:'inbox',on:()=>EVD().some(e=>!S.done[e.id]),ok:()=>EVD().every(e=>S.done[e.id]),r:'오늘 전표가 모두 마감됐네요. 수고했어요.'},
@@ -1476,8 +1691,8 @@ return false}
 window.addEventListener('pointerdown',e=>{const now=Date.now();if(now-dtT<380&&Math.hypot(e.clientX-dtX,e.clientY-dtY)<30){dtT=0;if(dtHit(e)){e.stopPropagation();e.preventDefault()}return}dtT=now;dtX=e.clientX;dtY=e.clientY},true);
 /* ===== 다음 날 버튼 (사무실 복도 우측 상단): 하루 업무를 모두 마쳐야 활성화 ===== */
 let ndOpen=false;
-function ndTasks(){const d=S.day,E=EVD(),a=RQ.filter(r=>r.day<=d&&(r.day==d||!S.ap[r.id])),t=[{k:'inbox',n:'오늘의 사건함 전표',c:E.filter(e=>S.done[e.id]).length,m:E.length}];
-if(a.length)t.push({k:'ap',n:'결재 품의 검토',c:a.filter(r=>S.ap[r.id]).length,m:a.length});
+function ndTasks(){const d=S.day,E=EVD(),a=RQ.filter(r=>r.day<=d&&(r.day==d||!S.ap[r.id])),ax=XD.filter(x=>x.day<=d&&(x.day==d||!S.xd[x.id])),t=[{k:'inbox',n:'오늘의 사건함 전표',c:E.filter(e=>S.done[e.id]).length,m:E.length}];
+if(a.length||ax.length)t.push({k:'ap',n:'결재 품의·지출결의서 검토',c:a.filter(r=>S.ap[r.id]).length+ax.filter(x=>S.xd[x.id]).length,m:a.length+ax.length});
 if(DC[d])t.push({k:'biz',n:'오늘의 경영 선택',c:S.dec[d]?1:0,m:1});
 const X=(x,k,n)=>{const l=ALL().filter(e=>e.x==x&&(e.day||1)<=d&&((e.day||1)==d||!S.done[e.id]));if(l.length)t.push({k,n,c:l.filter(e=>S.done[e.id]).length,m:l.length})};
 X('pay','tx','급여·4대보험 전표 (세무실)');X('close','rep','월말 결산 분개 (결산실)');
