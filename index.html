@@ -155,6 +155,29 @@ table.vtab{font-size:12.5px}
 table.vtab th,table.vtab td{padding:4px 3px}
 @media (max-width:420px){.nxsum{grid-template-columns:1fr}}
 @media (max-width:420px){.dc{font-size:11.5px}.dc th,.dc td{padding:2px 4px}.dc .big{font-size:14px}.dc .dch b{font-size:13px}}
+/* ===== AI에게 물어보기 (플로팅 아이콘 + 질문 시트) ===== */
+main#m{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+#aiqBtn{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2;width:48px;height:48px;border-radius:50%;border:2px solid #12324f;background:var(--ac);color:#fff;font:20px/1 -apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(15,23,42,.32);cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#aiqBtn:active{transform:scale(.95)}
+#aiqBtn.tour{opacity:.55}
+#aiqBtn i{position:absolute;right:-2px;top:-2px;background:#fff;color:#12324f;border:1px solid #12324f;border-radius:9px;font:700 9px/14px sans-serif;font-style:normal;padding:0 3px}
+.aiq{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center}
+.aiq[hidden]{display:none}
+.aiq .aiqbg{position:absolute;inset:0;background:rgba(10,16,26,.55)}
+.aiq .aiqsheet{position:relative;width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:16px 16px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 32px rgba(15,23,42,.35);line-height:1.45;font-size:14px}
+@media (min-width:640px){.aiq{align-items:center;padding:20px}.aiq .aiqsheet{border-radius:16px;border:2px solid #1f2a3c}}
+.aiqh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.aiqh b{font-size:16px}
+.aiq .aiqx{width:34px;height:34px;flex:0 0 auto;border-radius:9px;border:1px solid var(--ln);background:var(--hi);color:var(--tx);font:18px/1 sans-serif;cursor:pointer}
+#aiqQ{width:100%;box-sizing:border-box;display:block;font:inherit;color:var(--tx);background:var(--paper);border:1px solid var(--ln);border-radius:9px;padding:10px;min-height:168px;resize:vertical}
+#aiqQ:focus{outline:2px solid var(--ac);outline-offset:1px}
+.aiqb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.aiqb .btn{flex:1 1 140px;justify-content:center;text-align:center}
+.aiqf{min-height:18px;margin-top:8px;font-size:13px;font-weight:600;color:var(--ok)}
+.aiqf.bad{color:var(--bad)}
+.aiqm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;color:var(--mut)}
+.aiqm b{font-variant-numeric:tabular-nums;font-weight:600}
+.aiqm .over{color:var(--bad)}
 </style>
 <header>
 <h1>회계팀</h1>
@@ -162,6 +185,21 @@ table.vtab th,table.vtab td{padding:4px 3px}
 <nav id="nav"></nav>
 </header>
 <main id="m"></main>
+<button id="aiqBtn" type="button" aria-haspopup="dialog" aria-label="AI에게 물어보기" title="AI에게 물어보기" onclick="aiqOpen()">🤖<i>AI</i></button>
+<div id="aiq" class="aiq" hidden role="dialog" aria-modal="true" aria-labelledby="aiqT">
+<div class="aiqbg" onclick="aiqClose()"></div>
+<div class="aiqsheet">
+<div class="aiqh"><b id="aiqT">🤖 AI에게 물어보기</b><button type="button" class="aiqx" onclick="aiqClose()" aria-label="닫기">×</button></div>
+<p class="mut" style="margin:0 0 8px">지금 보고 있는 문제를 읽어서 질문을 채웠어. 내 상황을 덧붙여도 돼.</p>
+<textarea id="aiqQ" rows="9" spellcheck="false" placeholder="궁금한 점을 적어 주세요" oninput="aiqCnt()"></textarea>
+<div class="aiqm"><span>질문은 1,500자까지 깔끔하게 만들어</span><span id="aiqCnt"><b>0</b> / 1,500자</span></div>
+<div class="aiqb">
+<button type="button" class="btn" onclick="aiqAsk('gpt')">ChatGPT로 물어보기</button>
+<button type="button" class="btn" onclick="aiqAsk('claude')">Claude로 물어보기</button>
+<button type="button" class="btn g" onclick="aiqCopy()">🍓 질문 복사하기 (딸기잼용)</button>
+</div>
+<div class="aiqf" id="aiqFb" role="status" aria-live="polite"></div>
+</div></div>
 <script>
 let coName='';try{coName=localStorage.getItem('sc_co')||''}catch(e){}
 const coNm=()=>(coName||'').trim().slice(0,10)||'회계팀';
@@ -1213,7 +1251,7 @@ let best=null;
 if(j>=0){const h=HOT[j];[[0,1],[0,2],[1,0],[-1,0],[0,-1],[1,1],[-1,1]].forEach(([a,b])=>{const x=h.tx+a,y=h.ty+b;if(y<0||x<0||x>=TW||y>=TH||SOL[y][x])return;const p=findPath(sx,sy,x,y);if(p&&(!best||p.length<best.length))best=p});if(best){path=best;pend=j;if(!best.length)openRoom(j)}return}
 const t=nearestWalk(tx,ty);if(!t)return;const p=findPath(sx,sy,t.x,t.y);if(p){path=p;pend=-1}}
 const KM={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'};
-document.addEventListener('keydown',e=>{if((view!='map'&&view!='bankmap')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+document.addEventListener('keydown',e=>{if((view!='map'&&view!='bankmap')||e.ctrlKey||e.metaKey||e.altKey||(typeof aiqIsOpen=='function'&&aiqIsOpen()))return;const k=e.key.toLowerCase();
 if(view=='bankmap'){if(KM[k]){e.preventDefault();keys[KM[k]]=1}else if(k==' '||k=='e'||k=='enter'){if(e.repeat)return;const bt=document.activeElement&&document.activeElement.tagName=='BUTTON';if(bNearI>=0&&!bt){e.preventDefault();bOpenRoom(bNearI)}else if(bNearE&&!bt){e.preventDefault();bkToTown()}}return}
 if(KM[k]){e.preventDefault();keys[KM[k]]=1}else if(k==' '||k=='e'||k=='enter'){if(e.repeat)return;if(nearI>=0&&document.activeElement.tagName!='BUTTON'){e.preventDefault();openRoom(nearI)}else if(nearE&&document.activeElement.tagName!='BUTTON'){e.preventDefault();goCafe(1)}}});
 document.addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)keys[k]=0});
@@ -1430,13 +1468,12 @@ function bkBadges(){const bd=S.bkd||{},n=ids=>ids.filter(id=>!(bd[id]&&bd[id].ok
 const qs=BQQ.filter((q,i)=>!bkQOK(i)).length;
 const rv=BKV.filter(p=>{const s=bd[p.id];return s&&!s.ok}).length+BQQ.filter((q,i)=>{const v=(S.bkq||{})['bq'+i];return v!==undefined&&!bkQOK(i)}).length;
 return{bk_cash:n(BKDIV.bk_cash),bk_loan:n(BKDIV.bk_loan),bk_fx:n(BKDIV.bk_fx),bk_quiz:qs,bk_fin:0,bk_rec:rv}}
-function bkSetRoom(k){bkRoom=k;bkCur=null;bkFb=null;render();window.scrollTo(0,0)}
 function bkConcept(){return '<details open class="bkcon"><summary><b>기초 개념 한눈에 보기</b> · 이 세 줄만 기억하세요</summary><div class="sheet"><table><tr><th>고유계정</th><td>은행 자기 장부예요. 고객 예금은 돌려줄 빚(<b>예수금·부채</b>), 대출은 받을 권리(<b>대출채권·자산</b>)로 잡아요.</td></tr><tr><th>신탁계정</th><td>고객이 맡긴 신탁 재산은 은행 돈과 섞지 않고 <b>별도 장부</b>로 관리해요. 맡은 돈(<b>신탁현금·신탁예치금</b>)과 고객 몫(<b>신탁원본</b>)이 짝을 이뤄요.</td></tr><tr><th>외화거래</th><td>달러도 장부에는 <b>원화로 환산</b>해 적어요. 실제 환전 차이는 <b>외환차익/외환차손</b>, 결산 때 환율로 다시 맞춘 차이는 <b>외화환산이익/외화환산손실</b>이에요.</td></tr></table><p class="mut">차변·대변은 "돈이 어디서 생겨서 어디로 갔나"를 두 줄로 적는 것뿐이에요. 자산·비용이 늘면 차변, 부채·자본·수익이 늘면 대변이에요.</p></div></details>'}
 function bkView(){
  const r=BROOMS.find(x=>x.k==bkRoom)||BROOMS[0];
  const bd=S.bkd||{},done=BKV.filter(p=>bd[p.id]&&bd[p.id].ok).length,qs=BQQ.filter((q,i)=>bkQOK(i)).length;
  let h='<div class="sheet"><h2>'+r.n+' <span class="mut" style="font-weight:400">· '+r.d+'</span></h2><p class="mut">'+BKROOMDESC[r.k]+'</p>'
- +'<div class="bar">'+BROOMS.map(x=>'<button class="btn'+(bkRoom==x.k?'':' g')+'" onclick="bkSetRoom(\''+x.k+'\')">'+x.n+'</button>').join('')+'</div>'
+ +'<p class="mut">방을 옮기려면 이 방 문으로 복도에 나간 뒤, 복도에서 다른 방 문으로 들어가세요. 방 안에서는 이 방 업무만 보여요.</p>'
  +'<p class="mut">은행 전표 '+done+'/'+BKV.length+'건 · 퀴즈 정답 '+qs+'/'+BQQ.length+'문항 · 이 방 미완료 '+ (bkBadges()[r.k]||0) +'건</p></div>';
  if(r.k=='bk_cash'||r.k=='bk_loan'||r.k=='bk_fx')h+=bkVouchersHTML();
  else if(r.k=='bk_quiz')h+=bkConcept()+bkQuizHTML();
@@ -1445,22 +1482,23 @@ function bkView(){
  return h+'<div class="bar" style="justify-content:center"><button class="btn g" onclick="bkExitRoom()">← 은행 사무실로</button><button class="btn g" onclick="bkToTown()">마을로 나가기</button></div>'}
 function bkVouchersHTML(){if(bkCur){const p=BKV.find(x=>x.id==bkCur);if(p)return bkVoucherHTML(p);bkCur=null}
  const bd=S.bkd||{},list=BKDIV[bkRoom]||[],done=list.filter(id=>bd[id]&&bd[id].ok).length,rn=(BROOMS.find(x=>x.k==bkRoom)||{}).n||'은행';
- let h='<div class="sheet"><h2>'+rn+' 전표</h2><p class="mut">창구에서 받은 증빙을 보고 은행 입장의 분개를 입력하세요. 차변·대변 계정과 금액을 넣고 전표를 제출하면 바로 채점하고, 왜 그런지 해설해 줘요.</p><p class="mut">이 방 전표 '+done+'/'+list.length+'건 · 처음이면 은행 교육실의 "기초 개념 한눈에 보기"를 먼저 읽어 보세요.</p><div class="bar"><button class="btn g" onclick="bkSetRoom(\'bk_quiz\')">기초 개념 보기</button></div></div>';
+ let h='<div class="sheet"><h2>'+rn+' 전표</h2><p class="mut">창구에서 받은 증빙을 보고 은행 입장의 분개를 입력하세요. 차변·대변 계정과 금액을 넣고 전표를 제출하면 바로 채점하고, 왜 그런지 해설해 줘요.</p><p class="mut">이 방 전표 '+done+'/'+list.length+'건 · 처음이면 이 방 문으로 복도에 나가 은행 교육실에서 "기초 개념 한눈에 보기"를 먼저 읽어 보세요.</p></div>';
  (BKGRP[bkRoom]||[['전표',list]]).forEach(g=>{
   const items=(g[1]||[]).map(id=>BKV.find(p=>p.id==id)).filter(Boolean);if(!items.length)return;
   h+='<div class="sheet"><h2>'+g[0]+'</h2>'+items.map(p=>{const s=bd[p.id]||{};return '<button class="ev" onclick="bkOpen(\''+p.id+'\')"><span class="q'+(s.ok?' ok':s.seen?' see':'')+'">'+(s.ok?'✓':s.seen?'…':'?')+'</span><span><b>'+esc(p.t)+'</b><span class="mut">'+(s.ok?'처리 완료 · 해설 보기':s.seen?'정답 확인함':'전표 입력 대기')+'</span></span></button>'}).join('')+'</div>'});
  return h}
-function bkRecHTML(){const bd=S.bkd||{},done=BKV.filter(p=>bd[p.id]&&bd[p.id].ok).length,qs=BQQ.filter((q,i)=>bkQOK(i)).length;
+function bkRecHTML(){if(bkCur){const p=BKV.find(x=>x.id==bkCur);if(p)return bkVoucherHTML(p);bkCur=null}
+ const bd=S.bkd||{},done=BKV.filter(p=>bd[p.id]&&bd[p.id].ok).length,qs=BQQ.filter((q,i)=>bkQOK(i)).length;
  const miss=BKV.filter(p=>{const s=bd[p.id];return s&&!s.ok});
  const qmiss=[];BQQ.forEach((q,i)=>{const v=(S.bkq||{})['bq'+i];if(v!==undefined&&!bkQOK(i))qmiss.push(i)});
  let h='<div class="sheet"><h2>은행 자료실 · 내 기록</h2><table><tr><th>은행 전표</th><td class="n">'+done+'/'+BKV.length+'건</td></tr><tr><th>은행 회계 퀴즈</th><td class="n">'+qs+'/'+BQQ.length+'문항</td></tr><tr><th>복습할 항목</th><td class="n">'+(miss.length+qmiss.length)+'건</td></tr></table><table style="margin-top:10px">'+BROOMS.filter(r=>BKDIV[r.k]).map(r=>{const list=BKDIV[r.k],d=list.filter(id=>bd[id]&&bd[id].ok).length;return '<tr><td>'+r.n+'</td><td class="n">전표 '+d+'/'+list.length+'</td></tr>'}).join('')+'<tr><td>은행 교육실</td><td class="n">퀴즈 '+qs+'/'+BQQ.length+'</td></tr></table><p class="mut">틀렸거나 정답을 본 항목은 아래에 모아 두었어요. 전표는 다시 풀어 맞히면 은행 원장에 반영돼요.</p></div>';
  h+='<div class="sheet"><h2>복습할 전표</h2>'+(miss.length?miss.map(p=>{const k=bkRoomOfId(p.id),r=k?BROOMS.find(x=>x.k==k):null;return '<button class="ev" onclick="bkOpen(\''+p.id+'\')"><span class="q see">…</span><span><b>'+esc(p.t)+'</b><span class="mut">'+(r?r.n:'은행')+' · 다시 풀기</span></span></button>'}).join(''):'<p class="mut">복습할 전표가 없어요.</p>')+'</div>';
- h+='<div class="sheet"><h2>복습할 퀴즈</h2>'+(qmiss.length?'<p class="mut">틀린 문항이에요. 정답과 해설을 다시 읽고 교육실에서 개념을 확인해 보세요.</p><table>'+qmiss.map(i=>'<tr><td style="vertical-align:top;white-space:nowrap">'+(i+1)+'번</td><td>'+esc(BQQ[i].q)+'<br><span class="mut">정답 해설: '+esc(BQQ[i].e)+'</span></td></tr>').join('')+'</table><div class="bar"><button class="btn" onclick="bkSetRoom(\'bk_quiz\')">은행 교육실로</button></div>':'<p class="mut">복습할 퀴즈가 없어요.</p>')+'</div>';
+ h+='<div class="sheet"><h2>복습할 퀴즈</h2>'+(qmiss.length?'<p class="mut">틀린 문항이에요. 정답과 해설을 다시 읽고 교육실에서 개념을 확인해 보세요.</p><table>'+qmiss.map(i=>'<tr><td style="vertical-align:top;white-space:nowrap">'+(i+1)+'번</td><td>'+esc(BQQ[i].q)+'<br><span class="mut">정답 해설: '+esc(BQQ[i].e)+'</span></td></tr>').join('')+'</table>':'<p class="mut">복습할 퀴즈가 없어요.</p>')+'</div>';
  return h}
 
 function bkVoucherHTML(p){const st=(S.bkd||{})[p.id]||{};
 const ct=p.cat=='trust'?'신탁계정':p.cat=='fx'?'외화계정':'고유계정';
-const team=((BROOMS.find(x=>x.k==bkRoom)||{}).n)||'은행';
+const rk=bkRoomOfId(p.id)||bkRoom,team=((BROOMS.find(x=>x.k==rk)||{}).n)||'은행';
 let h='<div class="sheet"><h2>'+esc(p.t)+'</h2><p class="mut">'+team+' · '+ct+' 거래예요.</p>'+bkDoc(p.doc)+'<p>'+esc(p.d)+'</p>';
 if(st.ok){h+='<p class="mut">처리된 전표예요. 정답 분개와 해설을 다시 볼 수 있어요.</p><table class="ans"><tr><th>구분</th><th>계정과목</th><th class="n">금액</th></tr>'+p.a.map(r=>'<tr><td>'+(r[0]=='D'?'차변':'대변')+'</td><td>'+r[1]+'</td><td class="n">'+W(r[2])+'</td></tr>').join('')+'</table><div class="fb ok"><b>왜 이렇게 적을까요?</b> '+esc(p.why)+'</div><div class="bar"><button class="btn" onclick="bkBack()">목록으로</button></div></div>';return h}
 h+='<p class="mut">은행 입장에서 분개해 보세요. 차변은 <b>자산·비용이 늘어난 쪽</b>, 대변은 <b>부채·자본·수익이 늘어난 쪽</b>이에요. 계정과목 옆에 그 계정의 종류(자산·부채·수익·비용)를 같이 적어 두었어요.</p>';
@@ -1471,7 +1509,7 @@ if(bkFb)h+='<div class="fb'+(bkFb.ok?' ok':'')+'"><ul style="margin:0;padding-le
 return h+'</div>'}
 function bkOpts(v){const g=(l,arr)=>'<optgroup label="'+l+'">'+arr.map(a=>'<option value="'+a+'"'+(v==a?' selected':'')+'>'+a+' · '+(BKTY[a]||'')+'</option>').join('')+'</optgroup>';
 return g('고유계정',BKACC_CORE)+g('신탁계정 (별도 장부)',BKACC_TRUST)+g('외화계정',BKACC_FX)}
-function bkOpen(id){const k=bkRoomOfId(id);if(k)bkRoom=k;bkCur=id;bkNewRows();bkFb=null;render();window.scrollTo(0,0)}
+function bkOpen(id){bkCur=id;bkNewRows();bkFb=null;render();window.scrollTo(0,0)}
 function bkBack(){bkCur=null;bkFb=null;render();window.scrollTo(0,0)}
 function bkSyncRows(){const els=document.querySelectorAll('#bkr .row');els.forEach((el,i)=>{const r=bkRows[i];if(!r)return;const g=c=>{const e=el.querySelector('.'+c);return e?e.value:''};r.s=g('rs');r.a=g('ra');r.m=String(g('rm')).replace(/,/g,'')})}
 function bkAddRow(){bkSyncRows();bkRows.push({s:'D',a:'',m:''});render()}
@@ -1686,10 +1724,18 @@ function bLoop(t){if(view!='bankmap'||!$('#bcv'))return;const dt=Math.min(.05,(t
  raf=requestAnimationFrame(bLoop)}
 function bActBar(){const a=$('#bact');if(!a)return;
  a.innerHTML=bNearI>=0?'<button class="btn" onclick="bOpenRoom('+bNearI+')">'+BROOMS[bHOT[bNearI].i].n+' 들어가기</button><span class="mut">Space 또는 E</span>':bNearE?'<button class="btn" onclick="bkToTown()">마을로 나가기</button><span class="mut">Space 또는 E</span>':'<span class="mut">노란 표시가 있는 방으로 걸어가 보세요 · 아래쪽 유리문에서 마을로 나가요</span>'}
-function bOpenRoom(j){const h=bHOT[j];if(!h)return;cancelAnimationFrame(raf);bLastHot=j;bkRoom=BROOMS[h.i].k;bkCur=null;bkFb=null;bPath=[];bPend=-1;view='bank';render();window.scrollTo(0,0)}
+function bOpenRoom(j){const h=bHOT[j];if(!h)return;if(bRoomSpot(bPX,bPY)!==h.i)return;cancelAnimationFrame(raf);bLastHot=j;bkRoom=BROOMS[h.i].k;bkCur=null;bkFb=null;bPath=[];bPend=-1;view='bank';render();window.scrollTo(0,0)}
 function bspawn(){bPX=12;bPY=24.3;bDIR='u';bSTEP=0;bPath=[];bPend=-1}
+/* 플레이어가 서 있는 타일이 어느 방 안인지(문 자리 포함). 방 밖 복도/로비면 -1 */
+function bRoomSpot(x,y){const tx=Math.floor(x),ty=Math.floor(y),t=(bFL[ty]||[])[tx];
+ if(t&&typeof t=='object'&&t.room!==undefined)return t.room;
+ if(t=='door'){const right=tx===14,yw=ty-3;if(yw>=0&&yw%6===0)return (yw/6)*2+(right?1:0)}
+ return -1}
+/* 방 목록에서 고르면 그 방 문 앞 복도로만 이동 (방 안으로 바로 들어가지 않음) */
+function bGoDoor(j){const h=bHOT[j];if(!h)return;const i=h.i,right=i&1,yw=6*(i>>1);
+ bPX=(right?13:10)+.5;bPY=yw+3+.75;bDIR='u';bSTEP=0;bPath=[];bPend=-1;bNearI=-2;bLastHot=j;view='bankmap';render();window.scrollTo(0,0)}
 function bLeaveRoom(){let i=BROOMS.findIndex(x=>x.k==bkRoom);if(i<0)i=bLastHot;bLastHot=i;
- const right=i&1,yw=6*(i>>1),p=bNearestWalk(right?14:9,yw+3);if(p){bPX=p.x+.5;bPY=p.y+.75}
+ const right=i&1,yw=6*(i>>1),p=bNearestWalk(right?13:10,yw+3);if(p){bPX=p.x+.5;bPY=p.y+.75}
  bDIR='d';bPath=[];bPend=-1;view='bankmap';render();window.scrollTo(0,0)}
 function bkExitRoom(){bLeaveRoom()}
 function bmapInit(){if(!bSOL)bBuildMap();bBuildStatic();BKBD=bkBadges();bNearI=-2;bNearE=null;bActBar();cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(bLoop)}
@@ -1703,8 +1749,8 @@ function bmapTap(ev){const r=$('#bcv').getBoundingClientRect(),tx=Math.floor((ev
 function bmap(){if(!bSOL)bBuildMap();
  return'<div class="stage"><canvas id="bcv" role="application" aria-label="은행 사무실 지도" onpointerdown="tapDown(event)" onpointermove="tapMove(event)" onpointerup="tapEnd(event)" onpointercancel="tapFree(event)" onpointerleave="tapFree(event)" ondblclick="event.preventDefault()"></canvas></div><div id="bact" class="act"></div>'
  +'<div class="pad" aria-hidden="true">'+[['u','▲'],['l','◀'],['d','▼'],['r','▶']].map(d0=>'<button data-d="'+d0[0]+'" onpointerdown="padHold(\''+d0[0]+'\',1)" onpointerup="padHold(\''+d0[0]+'\',0)" onpointerleave="padHold(\''+d0[0]+'\',0)" onpointercancel="padHold(\''+d0[0]+'\',0)">'+d0[1]+'</button>').join('')+'</div>'
- +'<p class="hint">화면을 눌러 걸어가거나 방향키(WASD)로 움직여요. 방의 노란 표시 가까이에서 Space 또는 E를 누르면 그 방 업무 화면이 열려요. 방을 두 번 누르면(더블클릭) 바로 들어가요. 아래쪽 유리 출입문 앞에서 Space 또는 E를 누르면 마을로 나가요. 이 은행 사무실은 나만 보는 개인 공간이라 다른 접속자는 보이지 않아요.</p>'
- +'<details class="qm"><summary>방 목록으로 바로 이동</summary><div class="bar"><button class="btn g" onclick="bkToTown()">마을로 나가기</button>'+bHOT.map((h,j)=>'<button class="btn g" onclick="bOpenRoom('+j+')">'+BROOMS[h.i].n+'</button>').join('')+'</div></details>'}
+ +'<p class="hint">화면을 눌러 걸어가거나 방향키(WASD)로 움직여요. 방의 노란 표시 가까이에서 Space 또는 E를 누르면 그 방 업무 화면이 열려요. 방과 방은 복도로만 오가니, 다른 방은 이 방 문으로 나와 복도에서 그 방 문으로 들어가세요. 방을 두 번 누르면(더블클릭) 그 방으로 걸어가 들어가요. 아래쪽 유리 출입문 앞에서 Space 또는 E를 누르면 마을로 나가요. 이 은행 사무실은 나만 보는 개인 공간이라 다른 접속자는 보이지 않아요.</p>'
+ +'<details class="qm"><summary>방 문 앞으로 이동 (복도)</summary><div class="bar"><button class="btn g" onclick="bkToTown()">마을로 나가기</button>'+bHOT.map((h,j)=>'<button class="btn g" onclick="bGoDoor('+j+')">'+BROOMS[h.i].n+' 문 앞</button>').join('')+'</div><p class="mut">방 사이는 복도로만 다녀요. 방 안은 그 방 문으로 들어가야 열려요.</p></details>'}
 
 /* ---------- 시작 화면과 구경 모드 ---------- */
 
@@ -2780,6 +2826,140 @@ function ndGoNext(){if(!ndDone()||S.day>=MAXD)return;ndOpen=false;ndPaint();next
 window.addEventListener('keydown',e=>{if(e.key=='Escape'&&ndOpen){e.stopImmediatePropagation();ndToggle()}},true);
 const ndRender0=render;render=function(){ndRender0();ndPaint()};
 render();
+</script>
+<script>
+/* ===== AI에게 물어보기: 지금 풀고 있는 문제를 읽어 질문을 채워 준다 ===== */
+const AIQ_MAX=1500;
+function aiqLimit(s){s=String(s==null?'':s).replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+ if(s.length>AIQ_MAX)s=s.slice(0,AIQ_MAX-1).replace(/[\s,·]+$/,'')+'…';return s}
+function aiqCut(s,n){s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s}
+function aiqRows(rs){return (rs||[]).map(r=>{const side=r&&r.s=='C'?'대변':'차변';
+ const acc=String((r&&r.a)||'').trim();
+ const num=Number(String((r&&r.m)||'').replace(/[^0-9]/g,''))||0;
+ return side+' '+(acc||'계정 미선택')+' '+(num?W(num)+'원':'금액 미입력')}).join(' / ')}
+function aiqUrl(sw,t){return (sw=='claude'?'https://claude.ai/new?q=':'https://chatgpt.com/?q=')+encodeURIComponent(t)}
+function aiqPick(sw){return aiqUrl(sw,aiqCtx())}
+function aiqCtx(){
+ const L=[];const add=s=>{if(s)L.push(s)};
+ const bq=(S.bkq||{});
+ add('아래는 내가 지금 풀고 있는 재무회계 실무 문제야. 초보자도 알아듣게, 핵심부터 설명해 줘.');
+ if(view=='bank'){
+  const r=BROOMS.find(x=>x.k==bkRoom)||BROOMS[0];
+  add('[은행 사무실 · '+r.n+']');
+  const p=bkCur?BKV.find(x=>x.id==bkCur):null;
+  if(p){
+   try{bkSyncRows()}catch(e){}
+   add('문제: '+aiqCut(p.t,110));
+   add('거래·증빙: '+aiqCut(p.d,300));
+   add('내가 입력한 분개: '+(aiqRows(bkRows)||'아직 없음'));
+   add('질문: 은행 입장에서 이 거래의 분개를 차변·대변 계정과 금액으로 알려 줘. 왜 그 계정을 쓰는지, 내 입력이 틀렸다면 어디가 왜 틀렸는지도 알려 줘.');
+  } else if(r.k=='bk_quiz'){
+   const okN=BQQ.filter((q,i)=>bkQOK(i)).length;
+   const left=BQQ.map((q,i)=>i).filter(i=>!bkQOK(i));
+   add('은행 회계 퀴즈: 전체 '+BQQ.length+'문항 중 '+okN+'문항 정답');
+   if(left.length){
+    const i=left[0],q=BQQ[i],v=bq['bq'+i];
+    add('지금 보는 문항('+(i+1)+'번): '+aiqCut(q.q,240));
+    if(q.ty=='ox')add('보기: 1) O / 2) X');
+    else if(q.o&&q.o.length)add('보기: '+q.o.map((o,j)=>(j+1)+') '+aiqCut(o,70)).join(' / '));
+    add('내가 고른 답: '+(v===undefined?'아직 없음':(q.ty=='es'?aiqCut((v&&v.t)||'',90)||'아직 없음':((Number(v)+1)||0)+'번')));
+    add('질문: 이 문항의 정답이 왜 그것인지 은행 회계 초보자 눈높이로 설명해 줘. 내가 고른 답이 틀렸다면 왜 틀렸는지도 알려 줘.');
+   } else add('질문: 은행 고유계정·신탁계정·외화거래 회계를 실제 전표 예시로 쉽게 설명해 줘.');
+  } else if(r.k=='bk_fin'){
+   add('상황: 은행 재무실에서 실시간 재무상태표와 은행 원장을 보고 있어요.');
+   add('질문: 은행 재무상태표에서 자산−부채−자본−당기순이익이 0원이 되는지 어떻게 확인하는지, 신탁계정은 왜 따로 관리하는지 알려 줘.');
+  } else if(r.k=='bk_rec'){
+   const bd=S.bkd||{},done=BKV.filter(x=>bd[x.id]&&bd[x.id].ok).length;
+   add('은행 자료실: 은행 전표 '+done+'/'+BKV.length+'건 완료');
+   add('질문: 은행 전표를 다시 풀 때 무엇부터 보면 좋을지, 자주 틀리는 계정(예수금·대출채권·신탁원본·외환차익)을 어떻게 구분하는지 알려 줘.');
+  } else {
+   const list=BKDIV[r.k]||[],bd=S.bkd||{},done=list.filter(id=>bd[id]&&bd[id].ok).length;
+   add('이 방 전표: '+done+'/'+list.length+'건 처리');
+   add('질문: '+r.n+'에서 다루는 대표 거래를 하나 골라 차변·대변 분개와 계정 이름의 뜻을 알려 줘.');
+  }
+ } else if(view=='voucher'&&cur){
+  try{sync()}catch(e){}
+  const tm=cur.x=='pay'?' · 자금팀':cur.x=='close'?' · 결산실':'';
+  add('[본사 회계팀 · 전표'+tm+']');
+  add('문제: '+aiqCut(cur.t,110));
+  add('상황: '+aiqCut(cur.d,300));
+  add('내가 입력한 분개: '+(aiqRows(rows)||'아직 없음'));
+  add('질문: 이 거래의 분개를 차변·대변 계정과 금액으로 알려 줘. 부가세·원천징수·비용 인식 시점은 어떻게 나누는지도 알려 줘.');
+ } else {
+  const T={
+   inbox:['[본사 회계팀 · 오늘의 사건함]','오늘 들어온 전표 사건을 처리하는 중','남은 전표를 어떤 순서로 처리하면 좋을지, 처리하면서 꼭 확인해야 할 증빙을 알려 줘.'],
+   ap:['[본사 회계팀 · 결재실]','타 부서 실무 Q&A·지출결의서·법인카드 심사를 하는 중','지출결의서를 승인해야 하는지 반려해야 하는지 판단 기준(증빙·기한·한도)과, 법인카드 개인사용을 가려내는 방법을 알려 줘.'],
+   tx:['[본사 회계팀 · 세무실]','홈택스·장부 세금계산서 대사와 세무 신고를 하는 중','세금계산서 대사에서 자주 생기는 차이(누락·금액 불일치·면세)를 어떻게 찾아 처리하는지 알려 줘.'],
+   fund:['[본사 회계팀 · 자금팀]','지급예정표 검증·이체와 미수금 관리를 하는 중','지급예정표에서 중복 지급·예금주 불일치·기한 미도래를 어떻게 구분하는지 알려 줘.'],
+   rep:['[본사 회계팀 · 결산실]','월말 실적 차이 분석과 결산서를 보는 중','영업이익률이 떨어졌을 때 원인을 어떻게 쪼개서 보고 문장으로 정리하는지 알려 줘.'],
+   quiz:['[본사 회계팀 · 교육실]','회계 퀴즈를 푸는 중','부가세·원천징수·발생주의 개념을 실제 전표 예시로 하나씩 쉽게 설명해 줘.'],
+   rec:['[본사 회계팀 · 자료실]','내 기록과 복습 목록을 보는 중','지금까지 틀린 항목을 다시 풀 때 무엇부터 보면 좋을지 알려 줘.'],
+   biz:['[본사 회계팀 · 대표실]','경영 선택을 하는 중','이 상황에서 어떤 선택이 맞는지 근거와 함께 알려 줘.'],
+   map:['[본사 회계팀 사무실]','사무실을 걸어 다니며 업무를 고르는 중','회계팀 2년차가 하루에 처리하는 업무 순서를 알려 줘.'],
+   bankmap:['[은행 사무실]','복도와 로비를 걸어 다니는 중','은행 회계를 처음 배울 때 어떤 방(수신·여신·외환·교육실)부터 보면 좋은지 순서를 알려 줘.'],
+   town:['[회계 마을]','회계 마을에 있는 중','재무회계를 처음 배울 때 어떤 순서로 공부하면 좋을지 알려 줘.'],
+   start:['[사무실 입구]','사무실에 들어가기 전','재무회계 2년차가 실제로 하는 일과, 처음 배울 때 중요한 순서를 알려 줘.'],
+   gate:['[사무실 입구]','사무실에 들어가기 전','재무회계 2년차가 실제로 하는 일을 알려 줘.'],
+   cafe:['[1층 카페테리아]','쉬는 중','회계 공부에서 자주 막히는 부분과 넘기는 요령을 알려 줘.'],
+   vat:['[본사 회계팀 · 세무실 · 부가세 신고]','부가세 신고서를 쓰는 중','매출세액·매입세액·납부세액 계산 순서와 자주 틀리는 부분을 알려 줘.'],
+   tax:['[본사 회계팀 · 세무실 · 원천세 신고]','원천징수 신고서를 쓰는 중','원천징수 3.3%와 4대보험 계산이 어떻게 다른지 알려 줘.']
+  };
+  const t=T[view];
+  if(t){
+   add(t[0]);
+   add('상황: '+t[1]);
+   if(view=='ap'){
+    const s=(S.nx&&S.nx.qa)||{},p=s.p||{};
+    const pk=NXQA.map((q,i)=>p[i]===undefined?'':('Q&A '+(i+1)+'번 → '+(Number(p[i])+1)+'번'+(p[i]===q.a?'(정답)':'(오답)'))).filter(Boolean).join(', ');
+    if(pk)add('내가 고른 답: '+pk);
+    const apd=Object.keys(S.ap||{}),xd=(S.xd&&Object.keys(S.xd).length)||0;
+    if(apd.length||xd)add('판정 기록: 지출결의서·품의 '+apd.length+'건, 법인카드 심사 '+xd+'건');
+   } else if(view=='fund'){
+    const n=(S.nx||{}).pay||{},g=(S.nx||{}).ag||{};
+    const pa=Object.keys(n.act||{}).length,ag=Object.keys(g.sel||{}).length;
+    if(pa||ag)add('내가 판정한 건: 지급예정 '+pa+'건, 미수금 조치 '+ag+'건');
+   } else if(view=='tx'){
+    const t2=(S.nx||{}).txr||{};const f=Object.keys(t2.flag||{}).length,a2=Object.keys(t2.act||{}).length;
+    if(f||a2)add('내가 표시한 건: 대사 '+f+'건, 처리 '+a2+'건');
+   } else if(view=='rep'){
+    const v=(S.nx||{}).va||{},c=Object.keys(v.c||{}).length;
+    if(c||v.cm!==undefined)add('내가 고른 답: '+c+'개 항목'+(v.cm!==undefined?', 보고 코멘트 '+(Number(v.cm)+1)+'번':''));
+   } else if(view=='inbox'){
+    const E=EVD();add('오늘 사건: '+E.filter(e=>S.done[e.id]).length+'/'+E.length+'건 처리');
+   } else if(view=='quiz'){
+    const ids=qids(S.day).filter(id=>S.q[S.day+'-'+id]!==undefined);add('푼 문항: '+ids.length+'개');
+   }
+   add('질문: '+t[2]);
+  } else add('질문: 지금 화면에서 무엇을 먼저 하면 좋을지 알려 줘.');
+ }
+ return aiqLimit(L.join('\n'));
+}
+function aiqFb(t,ok){const el=document.getElementById('aiqFb');if(!el)return;el.textContent=t||'';el.className='aiqf'+(ok?'':' bad')}
+function aiqCnt(){const q=document.getElementById('aiqQ'),c=document.getElementById('aiqCnt');if(!q||!c)return;
+ const n=q.value.length;c.innerHTML='<b class="'+(n>AIQ_MAX?'over':'')+'">'+n.toLocaleString('ko-KR')+'</b> / '+AIQ_MAX.toLocaleString('ko-KR')+'자'}
+function aiqOpen(){const m=document.getElementById('aiq'),q=document.getElementById('aiqQ');if(!m||!q)return;
+ q.value=aiqCtx();aiqFb('');aiqCnt();m.hidden=false;try{document.body.style.overflow='hidden'}catch(e){}
+ setTimeout(()=>{try{q.focus();q.setSelectionRange(q.value.length,q.value.length)}catch(e){}},40)}
+function aiqClose(){const m=document.getElementById('aiq');if(m)m.hidden=true;try{document.body.style.overflow=''}catch(e){}}
+function aiqIsOpen(){const m=document.getElementById('aiq');return !!m&&!m.hidden}
+function aiqText(){const q=document.getElementById('aiqQ');return ((q&&q.value)||'').trim()}
+function aiqAsk(sw){const t=aiqText();if(!t){aiqFb('질문이 비어 있어요. 한 줄만 적어 주세요.',0);return}
+ const url=aiqUrl(sw,t);
+ let w=null;try{w=window.open(url,'_blank','noopener,noreferrer')}catch(e){}
+ if(w){try{w.opener=null}catch(e){}
+  aiqFb((sw=='claude'?'Claude':'ChatGPT')+' 새 탭에서 열었어. 로그인돼 있으면 바로 물어볼 수 있어.',1);
+ } else aiqFb('새 탭이 막혔어. 아래 "질문 복사하기"로 복사해서 붙여넣어 줘.',0)}
+function aiqCopyFB(t){try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');
+ ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.select();
+ const ok=!!(document.execCommand&&document.execCommand('copy'));document.body.removeChild(ta);return ok}catch(e){return false}}
+function aiqCopy(){const t=aiqText();if(!t){aiqFb('질문이 비어 있어요. 한 줄만 적어 주세요.',0);return}
+ const done=ok=>aiqFb(ok?'복사됐어! 피클에 붙여넣기 해 봐 🍓':'복사가 안 됐어. 질문을 길게 눌러 직접 복사해 줘.',ok?1:0);
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),()=>done(aiqCopyFB(t)));
+  else done(aiqCopyFB(t));
+ }catch(e){done(aiqCopyFB(t))}}
+document.addEventListener('keydown',e=>{if(!aiqIsOpen())return;
+ if(e.key=='Escape'){e.preventDefault();aiqClose()}},true);
 </script>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}});
